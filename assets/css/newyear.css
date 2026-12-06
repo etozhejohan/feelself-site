@@ -346,8 +346,41 @@ html.ny .btn--sunset::after {
   .ny-gift__seal svg { width: 44px; height: 44px; }
 }
 
+/* ---------- северное сияние под шёлком на первом экране ---------- */
+.ny-aurora { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.ny-aurora::before, .ny-aurora::after { content: ""; position: absolute; pointer-events: none; }
+.ny-aurora::before {
+  inset: -28% -19% auto 5%; height: 89%;
+  background:
+    radial-gradient(ellipse at 63% 70%, rgba(108, 227, 216, .62), transparent 49%),
+    radial-gradient(ellipse at 84% 45%, rgba(135, 128, 249, .59), transparent 44%),
+    radial-gradient(ellipse at 38% 55%, rgba(107, 171, 254, .55), transparent 48%),
+    repeating-linear-gradient(109deg, transparent 0 8%, rgba(189, 255, 239, .13) 10%, transparent 13% 17%);
+  -webkit-mask-image: radial-gradient(ellipse at 63% 43%, #000 6%, rgba(0, 0, 0, .84) 29%, transparent 68%);
+  mask-image: radial-gradient(ellipse at 63% 43%, #000 6%, rgba(0, 0, 0, .84) 29%, transparent 68%);
+  opacity: .9; transform: rotate(-12deg);
+  animation: ny-aurora-arrive 2.8s var(--ease-out) both;
+}
+.ny-aurora::after {
+  inset: 0;
+  background:
+    radial-gradient(circle at 19% 23%, #e8f8ff 0 1px, rgba(151, 223, 255, .26) 2px, transparent 9px),
+    radial-gradient(circle at 47% 17%, #ffefc2 0 1px, rgba(255, 224, 153, .23) 2px, transparent 8px),
+    radial-gradient(circle at 72% 25%, #f6ffff 0 1px, rgba(150, 231, 255, .30) 2px, transparent 11px),
+    radial-gradient(circle at 88% 13%, #ecf7ff 0 1px, rgba(150, 187, 255, .27) 2px, transparent 9px);
+  animation: ny-fade 2.2s ease-out .35s both;
+}
+@keyframes ny-aurora-arrive {
+  from { opacity: 0; transform: translate3d(-5%, -4%, 0) rotate(-17deg) scale(.93); }
+  to { opacity: .9; transform: rotate(-12deg); }
+}
+@media (max-width: 640px) {
+  .ny-aurora::before { inset-inline: -34%; height: 75%; }
+}
+
 /* ---------- меньше движения: без мигания и вращения ---------- */
 @media (prefers-reduced-motion: reduce) {
+  .ny-aurora::before, .ny-aurora::after { animation: none; }
   .ny-toggle__ico svg, .ny-greet__ico svg, .ny-count, .ny-frost i, .ny-garland, .ny-hat { animation: none; }
   .ny-toggle.is-fresh::before, .ny-toggle.is-fresh::after { animation: none; opacity: .6; }
   .ny-toggle.is-fresh::after { display: none; }
@@ -357,5 +390,6 @@ html.ny .btn--sunset::after {
 }
 
 @media print {
+  .ny-aurora { display: none !important; }
   .ny-dock, .ny-snow, .ny-frost, .ny-head, .ny-greet, .ny-wave, .ny-cap, .ny-hat { display: none !important; }
 }
