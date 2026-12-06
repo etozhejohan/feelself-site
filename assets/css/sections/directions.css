@@ -1,0 +1,149 @@
+/* =========================================================================
+   Секция «Направления»: карточки висят на перекладине, как гамаки.
+   ========================================================================= */
+
+.s-directions { --rail: var(--c-lilac); --k: 1; overflow: hidden; }
+@supports (overflow: clip) { .s-directions { overflow: clip; } }
+@supports (color: color-mix(in srgb, red 50%, blue)) {
+  .s-directions { --rail: color-mix(in srgb, var(--fg) 38%, var(--bg)); }
+}
+
+/* ---------- шапка и фильтр ---------- */
+.s-directions__head { max-width: none; gap: 24px; }
+.s-directions__intro { display: grid; gap: 18px; }
+.s-directions__filter { display: flex; flex-wrap: wrap; gap: 8px; }
+.s-directions__filter .chip { min-height: 44px; padding: 0 20px; }
+
+/* ---------- сцена: лента на телефоне ---------- */
+.s-directions__stage { position: relative; }
+.s-directions__stage::before { content: ""; position: absolute; top: 10px; left: calc(var(--gutter) * -1); right: calc(var(--gutter) * -1);
+  height: 1.5px; background: var(--rail); pointer-events: none; }
+.s-directions__list { --k: .75; display: flex; align-items: flex-start; gap: 14px;
+  margin-inline: calc(var(--gutter) * -1); padding: 10px var(--gutter) 46px;
+  overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter);
+  scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.s-directions__list::-webkit-scrollbar { display: none; }
+.s-directions__list::after { content: ""; flex: 0 0 6px; }
+.s-directions__item { position: relative; flex: 0 0 80%; min-width: 0; max-width: 340px; scroll-snap-align: start; }
+
+/* ---------- подвес: нити, узел, качание ---------- */
+.s-directions__swing { position: relative; padding-top: calc(var(--hang, 60px) * var(--k)); transform-origin: 50% 0; will-change: transform; }
+.s-directions__strings { position: absolute; top: 0; left: 0; width: 100%; height: calc(var(--hang, 60px) * var(--k)); overflow: visible;
+  fill: none; stroke: var(--rail); stroke-width: 1.25; pointer-events: none; }
+.s-directions__pin { position: absolute; top: -5px; left: 50%; width: 11px; height: 11px; margin-left: -5.5px; border-radius: 50%;
+  background: var(--bg); border: 1.5px solid var(--fg); z-index: 1; }
+
+/* ---------- карточка ---------- */
+.s-directions__card { position: relative; display: block; isolation: isolate; overflow: hidden; border-radius: var(--r-l);
+  background: var(--surface); color: var(--fg);
+  box-shadow: 0 30px 46px -30px var(--tint, var(--c-lilac)), 0 10px 24px -22px var(--c-dusk); }
+/* цветовое пятно направления */
+.s-directions__card::before { content: ""; position: absolute; z-index: -1; left: -12%; top: 14px; width: 124%; aspect-ratio: 1; margin-top: -62%;
+  border-radius: 50%; background: radial-gradient(closest-side, var(--tint, var(--c-lilac)) 22%, transparent); opacity: .66;
+  transition: opacity .6s var(--ease-out); }
+.s-directions__art { position: relative; height: 128px; color: var(--tint, var(--c-lilac)); }
+.s-directions__folds { width: 100%; height: 100%; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.4; }
+.s-directions__folds path { opacity: .95; }
+.s-directions__folds-fill { fill: currentColor; fill-opacity: .2; stroke-opacity: .5; }
+.s-directions__card.has-photo .s-directions__art { height: auto; padding: 10px 10px 0; }
+.s-directions__photo { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: calc(var(--r-l) - 10px); }
+
+.s-directions__more { position: absolute; top: 14px; right: 14px; z-index: 1; width: 40px; height: 40px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--surface); color: var(--fg);
+  transition: background-color .35s, color .35s, transform .6s var(--ease-out); }
+.s-directions__more svg { width: 18px; height: 18px; }
+
+.s-directions__body { position: relative; display: grid; gap: 12px; padding: 18px 22px 24px; }
+.s-directions__open { display: inline; text-align: left; color: inherit; -webkit-tap-highlight-color: transparent; }
+.s-directions__open::after { content: ""; position: absolute; inset: 0; z-index: 2; border-radius: var(--r-l); }
+.s-directions__open:focus-visible { outline: none; }
+.s-directions__open:focus-visible::after { outline: 3px solid var(--accent); outline-offset: -4px; }
+.s-directions__short { margin: 0; line-height: 1.5; }
+.s-directions__chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.s-directions__chips .chip { min-height: 30px; padding: 0 12px; font-size: var(--fs-tiny); }
+.s-directions__chips .chip svg { width: 14px; height: 14px; }
+
+@media (hover: hover) {
+  .s-directions__card:hover::before { opacity: .9; }
+  .s-directions__card:hover .s-directions__more { background: var(--fg); color: var(--bg); transform: rotate(90deg); }
+}
+
+/* ---------- индикатор ленты ---------- */
+.s-directions__progress { position: relative; height: 3px; margin-top: -14px; border-radius: var(--r-pill); background: var(--line); overflow: hidden; }
+.s-directions__thumb { position: absolute; top: 0; left: 0; height: 100%; width: 36px; border-radius: var(--r-pill); background: var(--fg); will-change: transform; }
+
+/* ---------- «а ещё в студии» ---------- */
+.s-directions__extra { display: grid; gap: 16px; margin-top: clamp(32px, 5vw, 64px); padding-top: clamp(24px, 3vw, 36px); border-top: 1.5px solid var(--line); }
+.s-directions__extra-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.s-directions__extra-list .chip { background: var(--surface-2); box-shadow: none; }
+
+/* ---------- планшет и шире: сетка, у каждого ряда своя перекладина ---------- */
+@media (min-width: 640px) {
+  .s-directions__head { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
+  .s-directions__stage::before { display: none; }
+  .s-directions__list { --k: .8; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(48px, 5.4vw, 76px) clamp(20px, 2.8vw, 40px);
+    margin-inline: 0; padding: 0; overflow: visible; scroll-snap-type: none; }
+  .s-directions__list::after { content: none; }
+  .s-directions__item { max-width: none; }
+  .s-directions__item::before { content: ""; position: absolute; top: 0; left: -100vw; width: 300vw; height: 1.5px; background: var(--rail); pointer-events: none; }
+  .s-directions__progress { display: none; }
+  .s-directions__art { height: 140px; }
+  .s-directions__body { padding: 20px 26px 28px; }
+  .s-directions__extra { grid-template-columns: minmax(0, .9fr) minmax(0, 2fr); align-items: start; gap: 24px; }
+}
+@media (min-width: 1024px) {
+  .s-directions__list { --k: 1; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* ---------- детальное окно (живёт в body, поэтому свой корень) ---------- */
+.s-directions__detail { display: grid; gap: 22px; }
+.s-directions__detail-media { position: relative; height: 210px; border-radius: var(--r-m); overflow: hidden; background: var(--surface-2); }
+.s-directions__detail-media.is-art {
+  height: clamp(110px, 30vw, 180px);
+  color: var(--tint, var(--c-lilac));
+  background: radial-gradient(ellipse at 50% 30%, #4b365a, #231936 76%);
+}
+.s-directions__detail-media.is-art .s-directions__folds {
+  position: absolute;
+  inset: 14% 6%;
+  width: 88%;
+  height: 72%;
+}
+.s-directions__detail-media::after { content: ""; position: absolute; inset: auto 0 0 0; height: 5px; background: var(--tint, var(--c-lilac)); }
+.s-directions__detail-img { width: 100%; height: 100%; object-fit: cover; }
+.s-directions__detail-main { display: grid; gap: 18px; align-content: start; min-width: 0; }
+.s-directions__detail-title { font-size: clamp(1.5rem, 3vw, 2.3rem); padding-right: 0; }
+.s-directions__detail-meta { display: flex; flex-wrap: wrap; gap: 8px; }
+.s-directions__detail-meta .chip svg { width: 16px; height: 16px; }
+.s-directions__detail-benefits { display: grid; gap: 10px; }
+.s-directions__detail-benefits li { display: grid; grid-template-columns: 28px 1fr; gap: 12px; align-items: center; }
+.s-directions__detail-benefits svg { width: 28px; height: 28px; padding: 6px; border-radius: 50%; background: var(--tint, var(--c-lilac)); color: var(--c-dusk); stroke-width: 2.4; }
+.s-directions__detail-next { display: grid; gap: 10px; }
+.s-directions__detail-next ul { display: grid; gap: 8px; }
+.s-directions__detail-slot { display: grid; grid-template-columns: 2.2em auto minmax(0, 1fr); align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 8px 16px;
+  border-radius: var(--r-s); background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--line); text-align: left;
+  transition: box-shadow .3s, transform .5s var(--ease-out); }
+.s-directions__detail-slot:hover, .s-directions__detail-slot:focus-visible { box-shadow: inset 0 0 0 1.5px var(--fg); }
+.s-directions__detail-slot:active { transform: scale(.985); }
+.s-directions__detail-day { font-weight: 600; }
+.s-directions__detail-time { font-family: var(--f-display); font-weight: 400; font-size: .95rem; letter-spacing: -.02em; }
+.s-directions__detail-hall { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 4px 8px; text-align: right; }
+.s-directions__detail-cta { justify-self: start; margin-top: 4px; }
+
+@media (max-width: 479.98px) {
+  .s-directions__detail-cta { width: 100%; }
+}
+@media (min-width: 760px) {
+  .s-directions__detail { grid-template-columns: minmax(0, .82fr) minmax(0, 1fr); gap: clamp(24px, 3.4vw, 44px); align-items: stretch; }
+  .s-directions__detail-media { height: auto; min-height: 420px; border-radius: var(--r-l); }
+  .s-directions__detail-media.is-art { height: auto; }
+  .s-directions__detail-title { padding-right: 44px; }
+}
+
+/* ---------- новогодний штрих: узлы светятся, как гирлянда ---------- */
+html.ny .s-directions__pin { background: var(--tint, var(--c-amber)); border-color: var(--tint, var(--c-amber)); box-shadow: 0 0 12px 1px var(--tint, var(--c-amber)); }
+
+@media (prefers-reduced-motion: reduce) {
+  .s-directions__swing { will-change: auto; }
+}

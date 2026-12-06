@@ -1,0 +1,117 @@
+/* =========================================================================
+   Подвал (тон dusk). Класс .s-footer ставит footer.js.
+   ========================================================================= */
+
+.s-footer { position: relative; overflow: hidden; padding-top: clamp(48px, 7vw, 96px); }
+.s-footer::before {
+  content: ""; position: absolute; top: 0; left: var(--gutter); right: var(--gutter); height: 1px; background: var(--line);
+}
+
+/* ---------- колонки ---------- */
+.s-footer__cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 34px 24px; }
+.s-footer__h { margin-bottom: 10px; font-family: var(--f-text); font-size: var(--fs-small); font-weight: 500; line-height: 1.4; color: var(--muted); }
+.s-footer__desc {
+  margin: 0; max-width: 16ch; font-family: var(--f-display); font-size: clamp(1.35rem, 2.3vw, 1.9rem); font-weight: 300;
+  line-height: 1.12; letter-spacing: -.035em; text-transform: lowercase; text-wrap: balance;
+}
+.s-footer__en { margin: 12px 0 0; font-size: var(--fs-small); color: var(--muted); }
+
+.s-footer__list { display: grid; justify-items: start; }
+.s-footer__list--nav { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; }
+.s-footer__a {
+  display: inline-flex; align-items: center; gap: 12px; min-height: 44px; padding: 5px 0;
+  line-height: 1.35; color: var(--fg); transition: color .3s var(--ease-out);
+}
+.s-footer__a > span { display: grid; }
+.s-footer__a small { font-size: var(--fs-tiny); color: var(--muted); }
+.s-footer__a svg { flex: none; width: 19px; height: 19px; color: var(--muted); transition: color .3s var(--ease-out); }
+.s-footer__a[href]:hover, .s-footer__a[href]:focus-visible { color: var(--accent); }
+.s-footer__a[href]:hover svg, .s-footer__a[href]:focus-visible svg { color: var(--accent); }
+
+/* реквизиты: на телефоне в конце, на широком экране под вводной колонкой */
+.s-footer__req { display: grid; gap: 4px; max-width: 34ch; font-size: var(--fs-small); line-height: 1.5; overflow-wrap: anywhere; }
+.s-footer__req-a { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line); transition: color .3s var(--ease-out); }
+.s-footer__req-a:hover { color: var(--accent); }
+
+/* ---------- нижняя строка ---------- */
+.s-footer__bar {
+  display: grid; gap: 18px; align-items: start;
+  margin-top: clamp(36px, 6vw, 72px); padding-top: 22px; border-top: 1px solid var(--line);
+}
+.s-footer__copy { display: flex; align-items: center; gap: 12px; margin: 0; min-height: 44px; font-size: var(--fs-small); white-space: nowrap; }
+.s-footer__age {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 34px; height: 26px; padding: 0 8px;
+  border-radius: var(--r-pill); box-shadow: inset 0 0 0 1px var(--line); font-size: var(--fs-tiny); font-weight: 600;
+}
+.s-footer__disc { margin: 0; max-width: 66ch; font-size: var(--fs-tiny); line-height: 1.55; color: var(--muted); }
+.s-footer__tools { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.s-footer__owner {
+  display: inline-flex; align-items: center; min-height: 44px; font-size: var(--fs-tiny); color: var(--muted);
+  opacity: .8; transition: opacity .3s var(--ease-out), color .3s var(--ease-out);
+}
+.s-footer__owner:hover, .s-footer__owner:focus-visible { opacity: 1; color: var(--fg); }
+.s-footer__top {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px 0 12px; border-radius: var(--r-pill);
+  font-size: var(--fs-small); font-weight: 500; color: var(--fg); box-shadow: inset 0 0 0 1.5px var(--line);
+  transition: box-shadow .3s var(--ease-out), color .3s var(--ease-out);
+}
+.s-footer__top svg { width: 18px; height: 18px; transform: rotate(-90deg); transition: transform .5s var(--ease-out); }
+.s-footer__top:hover, .s-footer__top:focus-visible { color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent); }
+.s-footer__top:hover svg { transform: rotate(-90deg) translate3d(3px, 0, 0); }
+
+/* ---------- огромное слово ----------
+   Буквы светлые, поверх лежит слой с закатом в режиме darken: он красит только буквы
+   (фон темнее любого цвета заката и не меняется). Пятно двигается через transform. */
+.s-footer__giant {
+  position: relative; isolation: isolate; overflow: hidden; background: var(--bg);
+  margin-top: clamp(8px, 2vw, 28px); font-size: var(--fit, 18.6vw);
+  padding: 0 clamp(8px, 1.6vw, 28px) calc(clamp(14px, 1.4vw, 22px) + env(safe-area-inset-bottom, 0px));
+  text-align: center; user-select: none; -webkit-user-select: none;
+}
+.s-footer__word {
+  display: block; width: max-content; margin: -.15em auto -.04em; font-family: var(--f-display); font-weight: 300; font-size: 1em; line-height: 1.24;
+  letter-spacing: -.045em; text-transform: lowercase; white-space: nowrap; color: var(--c-silk);
+}
+.s-footer__tint {
+  position: absolute; inset: 0; overflow: hidden; pointer-events: none; mix-blend-mode: darken;
+  background: linear-gradient(100deg, var(--c-lilac) 0%, var(--c-lilac) 55%, var(--c-river) 130%);
+}
+.s-footer__sun { position: absolute; left: 0; top: 0; width: 76%; aspect-ratio: 1; margin: -38% 0 0 -38%; will-change: transform; }
+.s-footer__sun-in {
+  position: absolute; inset: 0; border-radius: 50%;
+  background: radial-gradient(closest-side, var(--c-amber) 0%, var(--c-peach) 24%, var(--c-rose) 52%, rgba(169, 140, 240, 0) 100%);
+}
+/* без курсора пятно само медленно плывёт по слову, пока подвал на экране */
+@media (hover: none), (pointer: coarse) {
+  .s-footer.is-live .s-footer__sun-in { animation: s-footer-drift 11s var(--ease-in-out) infinite alternate; }
+}
+@keyframes s-footer-drift {
+  from { transform: translate3d(-12%, 0, 0); }
+  to { transform: translate3d(62%, 0, 0); }
+}
+/* запасной вариант без режимов наложения: статичный градиент по буквам */
+@supports not (mix-blend-mode: darken) {
+  .s-footer__tint { display: none; }
+  .s-footer__word { background: var(--g-sunset); -webkit-background-clip: text; background-clip: text; color: transparent; }
+}
+
+/* ---------- планшет ---------- */
+@media (min-width: 640px) {
+  .s-footer__cols { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 44px 32px; }
+  .s-footer__list--nav { grid-template-columns: minmax(0, 1fr); }
+}
+/* ---------- широкий экран ---------- */
+@media (min-width: 1024px) {
+  .s-footer__cols { grid-template-columns: minmax(0, 1.5fr) minmax(0, .85fr) minmax(0, 1.2fr) minmax(0, 1.25fr); grid-template-rows: auto 1fr; gap: 30px 48px; }
+  .s-footer__col { grid-row: 1 / span 2; }
+  .s-footer__col--intro { grid-column: 1; grid-row: 1; }
+  .s-footer__col--req { grid-column: 1; grid-row: 2; }
+  .s-footer__cols--nointro .s-footer__col--req { grid-row: 1 / span 2; }
+  .s-footer__a { min-height: 40px; padding: 3px 0; }
+  .s-footer__bar { grid-template-columns: auto minmax(0, 1fr) auto; gap: 44px; align-items: center; }
+  .s-footer__tools { justify-content: flex-end; gap: 24px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .s-footer.is-live .s-footer__sun-in { animation: none; }
+}

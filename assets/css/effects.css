@@ -1,0 +1,157 @@
+/* =========================================================================
+   чувствуй / feel self — эффекты: прелоадер, появления, курсор, мелочи
+   Владелец файла: effects. Логика в assets/js/effects.js (объект FS.fx).
+   Префиксы: .preloader, .fx-*. Скрытие контента включается только классом
+   html.fx-ready, поэтому без JS или при ошибке всё остаётся видимым.
+   ========================================================================= */
+
+/* ---------- Прелоадер: солнце дышит, «вдох» сменяется на «выдох» ---------- */
+.preloader {
+  --pl-size: clamp(84px, 22vmin, 148px);
+  --pl-cycle: 2.6s;
+  position: fixed; inset: 0; z-index: var(--z-preloader, 3000);
+  display: grid; place-items: center; overflow: hidden;
+  background: #221a38 radial-gradient(130% 80% at 50% 108%, #4a3470 0%, #2f2450 36%, #221a38 70%);
+  color: #f7f1f5; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
+  /* страховка: если скрипты не отработали, экран сам уходит через 5 секунд */
+  animation: fx-pre-failsafe .6s linear 5s forwards;
+}
+.preloader__stage { display: grid; justify-items: center; gap: clamp(28px, 6.5vmin, 46px); transform: translateY(-2vh); }
+.preloader__sun { position: relative; width: var(--pl-size); height: var(--pl-size); }
+.preloader__core {
+  position: absolute; inset: 0; border-radius: 50%;
+  background: radial-gradient(circle at 50% 42%, #ffe1a0 0%, #ffc857 18%, #ff9a7b 46%, #ff6f91 72%, #a98cf0 100%);
+  box-shadow: 0 0 calc(var(--pl-size) * .6) rgba(255, 111, 145, .42);
+  animation: fx-pre-breathe var(--pl-cycle) cubic-bezier(.45, 0, .55, 1) infinite;
+}
+.preloader__ring {
+  position: absolute; inset: 0; border-radius: 50%; border: 1px solid rgba(247, 241, 245, .3); opacity: 0;
+  animation: fx-pre-ring var(--pl-cycle) cubic-bezier(.2, .6, .3, 1) infinite;
+}
+.preloader__ring + .preloader__ring { animation-delay: calc(var(--pl-cycle) / -2); }
+.preloader__words {
+  position: relative; width: 9em; height: 1.5em; text-align: center;
+  font-family: var(--f-display, sans-serif); font-weight: 300; font-size: clamp(1rem, 4.2vmin, 1.3rem);
+  line-height: 1.5; letter-spacing: .05em; text-transform: lowercase;
+}
+.preloader__word { position: absolute; inset: 0; transition: opacity .25s linear; }
+.preloader__word--in { animation: fx-pre-word-in var(--pl-cycle) linear infinite; }
+.preloader__word--out { opacity: 0; animation: fx-pre-word-out var(--pl-cycle) linear infinite; }
+
+@keyframes fx-pre-breathe { 0%, 100% { transform: scale(.8); } 50% { transform: scale(1.14); } }
+@keyframes fx-pre-ring { 0% { transform: scale(.92); opacity: 0; } 16% { opacity: .55; } 100% { transform: scale(2.3); opacity: 0; } }
+@keyframes fx-pre-word-in {
+  0%, 43% { opacity: 1; transform: none; } 50% { opacity: 0; transform: translateY(-7px); }
+  93% { opacity: 0; transform: translateY(7px); } 100% { opacity: 1; transform: none; }
+}
+@keyframes fx-pre-word-out {
+  0%, 43% { opacity: 0; transform: translateY(7px); } 50%, 93% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(-7px); }
+}
+@keyframes fx-pre-failsafe { to { opacity: 0; visibility: hidden; pointer-events: none; } }
+
+/* уход: круг раскрывается закатом на весь экран и растворяется */
+.preloader.is-leaving { pointer-events: none; opacity: 0; transition: opacity .5s cubic-bezier(.16, 1, .3, 1) .45s; }
+.preloader.is-leaving .preloader__sun { transform: scale(var(--pl-scale, 18)); transition: transform .85s cubic-bezier(.7, 0, .2, 1); }
+.preloader.is-leaving .preloader__core { animation-play-state: paused; }
+.preloader.is-leaving .preloader__ring { animation: none; opacity: 0; }
+.preloader.is-leaving .preloader__word { animation: none; }
+.preloader.is-leaving .preloader__word--in { opacity: 0; }
+.preloader.is-leaving .preloader__word--out { opacity: 1; }
+.preloader.is-leaving .preloader__words { opacity: 0; transition: opacity .3s linear .14s; }
+
+/* повторный заход в ту же сессию: короче и без слов */
+html.intro-quick .preloader__words { visibility: hidden; }
+html.intro-quick .preloader { --pl-cycle: 1.6s; }
+html.intro-quick .preloader.is-leaving { transition: opacity .4s cubic-bezier(.16, 1, .3, 1) .26s; }
+html.intro-quick .preloader.is-leaving .preloader__sun { transition-duration: .55s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .preloader__ring { display: none; }
+  .preloader.is-leaving { transition-duration: .35s !important; transition-delay: 0s !important; }
+  .preloader.is-leaving .preloader__sun { transform: none; }
+}
+
+/* ---------- Появления (дополнение к правилам из base.css) ---------- */
+html.fx-ready .fx-split:not(.fx-in), html.fx-ready .fx-hide:not(.fx-in) { opacity: 0; }
+html.fx-ready [data-reveal].fx-done { will-change: auto; }
+/* пока идёт появление, собственные transition элемента не должны спорить с анимацией */
+html.fx-ready .fx-anim { transition: none !important; }
+
+/* data-split: слово в маске, поля нужны, чтобы не срезались хвосты букв */
+.fx-w { display: inline-block; max-width: 100%; overflow: hidden; vertical-align: top;
+  padding: .14em .08em .26em; margin: -.14em -.08em -.26em; }
+.fx-wi { display: inline-block; max-width: 100%; will-change: transform; }
+.fx-split.fx-done .fx-w { overflow: visible; }
+.fx-split.fx-done .fx-wi { will-change: auto; }
+
+/* data-count: цифры одной ширины, пока число набегает */
+.fx-count { font-variant-numeric: tabular-nums; }
+
+/* data-tilt: блик */
+.fx-tilt-rel { position: relative; }
+.fx-glare { position: absolute; inset: 0; z-index: 4; margin: 0 !important; overflow: hidden; border-radius: inherit;
+  pointer-events: none; opacity: 0; transition: opacity .5s var(--ease-out); }
+.fx-glare > i { position: absolute; left: 0; top: 0; width: 150%; aspect-ratio: 1; margin: -75% 0 0 -75%; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 240, 222, .34) 0%, rgba(255, 240, 222, .12) 32%, rgba(255, 240, 222, 0) 62%);
+  will-change: transform; }
+.fx-tilting > .fx-glare { opacity: 1; }
+
+/* ---------- Кастомный курсор (только мышь) ---------- */
+.fx-cursor__dot, .fx-cursor__ring, .fx-cursor__badge {
+  position: fixed; left: 0; top: 0; z-index: var(--z-cursor, 2000); width: 0; height: 0;
+  pointer-events: none; opacity: 0; transition: opacity .3s linear; will-change: transform;
+}
+.fx-cursor__dot, .fx-cursor__ring { mix-blend-mode: difference; }
+.fx-cursor__dot > i, .fx-cursor__ring > i, .fx-cursor__badge > i {
+  position: absolute; left: 0; top: 0; display: block; border-radius: 50%; font-style: normal;
+  transition: transform .45s var(--ease-out), opacity .3s linear, background-color .3s linear;
+}
+.fx-cursor__dot > i { width: 8px; height: 8px; margin: -4px 0 0 -4px; background: #fff; }
+.fx-cursor__ring > i { width: 38px; height: 38px; margin: -19px 0 0 -19px; border: 1.5px solid #fff; }
+.fx-cursor__badge > i {
+  width: 96px; height: 96px; margin: -48px 0 0 -48px; display: grid; place-items: center; padding: 10px;
+  background: var(--g-sunset); color: var(--c-dusk); box-shadow: var(--sh-soft);
+  font-family: var(--f-text); font-size: .76rem; font-weight: 600; line-height: 1.15; letter-spacing: .01em; text-align: center;
+  transform: scale(0); overflow: hidden;
+}
+.fx-cursor.is-on .fx-cursor__dot, .fx-cursor.is-on .fx-cursor__ring, .fx-cursor.is-on .fx-cursor__badge { opacity: 1; }
+.fx-cursor.is-link .fx-cursor__ring > i { transform: scale(1.75); background: rgba(255, 255, 255, .14); }
+.fx-cursor.is-link .fx-cursor__dot > i { transform: scale(.55); }
+.fx-cursor.is-big .fx-cursor__ring > i { transform: scale(2.3); background: rgba(255, 255, 255, .14); }
+.fx-cursor.is-big .fx-cursor__dot > i { transform: scale(.55); }
+.fx-cursor.is-label .fx-cursor__badge > i { transform: scale(1); }
+.fx-cursor.is-label .fx-cursor__ring > i { transform: scale(2.4); opacity: 0; }
+.fx-cursor.is-label .fx-cursor__dot > i { transform: scale(0); }
+.fx-cursor.is-down .fx-cursor__ring > i { transform: scale(.78); }
+.fx-cursor.is-down.is-link .fx-cursor__ring > i, .fx-cursor.is-down.is-big .fx-cursor__ring > i { transform: scale(1.45); }
+.fx-cursor.is-down.is-label .fx-cursor__badge > i { transform: scale(.9); }
+
+/* системный курсор прячем только когда свой уже двигается; над полями ввода оставляем родной */
+html.fx-cursor-on, html.fx-cursor-on body,
+html.fx-cursor-on body *:not(input):not(textarea):not(select):not(option):not(iframe):not([contenteditable]) { cursor: none !important; }
+
+/* ---------- Линия прогресса чтения ---------- */
+.fx-progress { position: fixed; left: 0; right: 0; top: 0; z-index: calc(var(--z-header, 100) + 1); height: 3px;
+  overflow: hidden; pointer-events: none; opacity: 0; transform: translate3d(-100%, 0, 0); transition: opacity .4s linear; will-change: transform; }
+.fx-progress.is-on { opacity: 1; }
+.fx-progress > i { display: block; width: 100%; height: 100%; background: var(--g-sunset); transform: translate3d(100%, 0, 0); will-change: transform; }
+
+/* ---------- Зерно (очень деликатно) ---------- */
+.fx-grain { position: fixed; inset: 0; z-index: calc(var(--z-header, 100) - 1); pointer-events: none; opacity: .045;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 1.5 0 0 0 -.25'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 220px 220px; }
+
+/* ---------- Ореол-солнце за курсором в тёмных секциях ---------- */
+.fx-halo { position: fixed; left: 0; top: 0; z-index: 2; width: 640px; height: 640px; margin: -320px 0 0 -320px; border-radius: 50%;
+  pointer-events: none; opacity: 0; will-change: transform, opacity;
+  background: radial-gradient(circle, rgba(255, 200, 87, .15) 0%, rgba(255, 111, 145, .09) 30%, rgba(169, 140, 240, .045) 50%, rgba(169, 140, 240, 0) 70%); }
+
+/* цель якорной ссылки получает фокус без рамки вокруг целой секции */
+[data-fx-anchor]:focus, [data-fx-anchor]:focus-visible { outline: none; }
+
+@media print {
+  .preloader, .fx-cursor, .fx-progress, .fx-grain, .fx-halo, .fx-glare { display: none !important; }
+  html.fx-ready [data-reveal], html.fx-ready .fx-split, html.fx-ready .fx-hide { opacity: 1 !important; transform: none !important; clip-path: none !important; }
+  html.fx-ready .fx-wi { transform: none !important; }
+}

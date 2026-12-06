@@ -1,0 +1,361 @@
+/* =========================================================================
+   чувствуй / feel self — новогодний режим (стили к newyear.js)
+   Всё оформление режима живёт под классом html.ny. Свои элементы: .ny-*.
+   Чужие элементы трогаем только через устойчивые селекторы:
+   .site-header, .btn--sunset, [data-brand], [data-tone].
+   ========================================================================= */
+
+/* ---------- краски зимнего вечера ---------- */
+:root {
+  --ny-night: #0f1a3a;
+  --ny-ice: #8cc6f5;
+  --ny-ice-soft: #d9ecff;
+  --ny-gold: #ffcf5c;
+  --ny-gold-deep: #dc9a2e;
+  --ny-berry: #e2455f;
+  --ny-berry-deep: #8f1d38;
+  --ny-fir: #74e3b0;
+  --ny-wire: #5b7096;
+}
+
+/* ---------- палитра: закат становится зимним вечером ---------- */
+html.ny {
+  --c-dusk: #0f1a3a;        /* зимняя ночь */
+  --c-dusk-2: #172650;
+  --c-dusk-3: #22356b;
+  --c-silk: #f4f7fc;        /* свежий снег */
+  --c-silk-2: #e7eef8;
+  --c-haze: #dde9f8;        /* морозная дымка */
+  --c-lilac: #62a8f1;       /* лёд */
+  --c-violet: #2b62c4;      /* акцент на светлом (AA) */
+  --c-rose: #e2455f;        /* ягода */
+  --c-peach: #ffd08a;       /* тёплое золото: акцент на тёмном */
+  --c-amber: #ffcf5c;       /* золото огней */
+  --c-river: #3f7fb8;
+  --c-sage: #79b8a0;
+
+  --g-sunset: linear-gradient(120deg, #ffcf5c 0%, #ffe6ad 26%, #eef6ff 48%, #a9d6ff 72%, #6fb1f2 100%);
+  --g-dusk: linear-gradient(180deg, #172650 0%, #0f1a3a 100%);
+  --g-silk: linear-gradient(180deg, #f4f7fc 0%, #e7eef8 100%);
+
+  --sh-soft: 0 18px 50px -22px rgba(15, 26, 58, .38);
+  --sh-lift: 0 30px 80px -30px rgba(15, 26, 58, .55);
+  --sh-glow: 0 0 0 1px rgba(255, 255, 255, .1), 0 24px 70px -24px rgba(98, 168, 241, .7);
+}
+html.ny, html.ny [data-tone="silk"] { --muted: #56607f; --line: rgba(15, 26, 58, .14); }
+html.ny [data-tone="haze"] { --muted: #4f5a7c; --line: rgba(15, 26, 58, .14); --surface-2: #eef4fd; }
+html.ny [data-tone="dusk"] { --muted: #b3c0de; --line: rgba(244, 247, 252, .16); }
+html.ny [data-tone="sunset"] { --bg: #cfe5fa; --muted: #3c4a6e; --line: rgba(15, 26, 58, .2); }
+html.ny { color-scheme: light; }
+
+/* ---------- переход: морозная волна от кнопки ---------- */
+html.ny-vt::view-transition-old(root),
+html.ny-vt::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+html.ny-vt-on::view-transition-new(root) { animation: ny-vt-open .9s cubic-bezier(.4, .1, .3, 1) both; }
+html.ny-vt-off::view-transition-old(root) { z-index: 2; animation: ny-vt-close .5s cubic-bezier(.5, 0, .7, .4) both; }
+html.ny-vt-off::view-transition-new(root) { z-index: 1; }
+@keyframes ny-vt-open {
+  from { clip-path: circle(0px at var(--ny-x, 40px) var(--ny-y, 100%)); }
+  to { clip-path: circle(var(--ny-r, 150vmax) at var(--ny-x, 40px) var(--ny-y, 100%)); }
+}
+@keyframes ny-vt-close {
+  from { clip-path: circle(var(--ny-r, 150vmax) at var(--ny-x, 40px) var(--ny-y, 100%)); }
+  to { clip-path: circle(0px at var(--ny-x, 40px) var(--ny-y, 100%)); }
+}
+/* запасной путь без View Transitions: цвета плавно перетекают */
+html.ny-shift *, html.ny-shift *::before, html.ny-shift *::after {
+  transition: background-color .8s ease, color .8s ease, border-color .8s ease, fill .8s ease, stroke .8s ease, box-shadow .8s ease !important;
+}
+/* кольцо инея на фронте волны */
+.ny-wave {
+  position: fixed; z-index: var(--z-toast); width: 512px; height: 512px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0) 56%, rgba(206, 232, 255, .2) 74%, rgba(228, 243, 255, .68) 91%, #fff 97%, rgba(255, 255, 255, 0) 100%);
+  transform: scale(0); will-change: transform, opacity;
+  animation: ny-wave .9s cubic-bezier(.4, .1, .3, 1) both;
+}
+.ny-wave--off { animation: ny-wave-off .5s cubic-bezier(.5, 0, .7, .4) both; }
+@keyframes ny-wave { from { transform: scale(0); opacity: 1; } 72% { opacity: 1; } to { transform: scale(var(--s, 4)); opacity: 0; } }
+@keyframes ny-wave-off { from { transform: scale(var(--s, 4)); opacity: 0; } 35% { opacity: .9; } to { transform: scale(0); opacity: 1; } }
+
+/* ---------- кнопка режима и отсчёт: слева внизу ---------- */
+.ny-dock {
+  position: fixed; z-index: var(--z-float);
+  left: calc(14px + env(safe-area-inset-left, 0px));
+  bottom: calc(max(var(--float-bottom, 0px), env(safe-area-inset-bottom, 0px)) + 14px);
+  display: flex; align-items: center; gap: 8px; max-width: calc(100vw - 28px);
+  pointer-events: none; transition: bottom .5s var(--ease-out);
+}
+.ny-dock > * { pointer-events: auto; }
+/* пока открыт баннер cookies, встаём над ним (на очень широком экране он нас не задевает) */
+@media (max-width: 1899.98px) {
+  html.cookie-open .ny-dock { bottom: calc(var(--cookie-h, 120px) + 12px); }
+}
+
+.ny-toggle {
+  position: relative; flex: none; display: inline-flex; align-items: center; height: 52px; min-width: 52px;
+  border-radius: var(--r-pill); background: var(--ny-night); color: #e8f4ff; white-space: nowrap;
+  box-shadow: inset 0 0 0 1.5px rgba(140, 198, 245, .6), 0 12px 30px -12px rgba(15, 26, 58, .7);
+  transition: background-color .4s, color .4s, box-shadow .4s, transform .5s var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+.ny-toggle:active { transform: scale(.94); }
+.ny-toggle__ico { flex: none; display: grid; place-items: center; width: 52px; height: 52px; }
+.ny-toggle__ico svg { width: 25px; height: 25px; animation: ny-spin 16s linear infinite; }
+.ny-toggle__label {
+  max-width: 0; overflow: hidden; opacity: 0; font-size: .92rem; font-weight: 600; line-height: 52px;
+  transition: max-width .6s var(--ease-out), opacity .35s var(--ease-out), padding .6s var(--ease-out);
+}
+.ny-toggle:focus-visible .ny-toggle__label,
+.ny-toggle.is-peek .ny-toggle__label { max-width: 240px; opacity: 1; padding-right: 20px; }
+@media (hover: hover) and (pointer: fine) {
+  .ny-toggle:hover .ny-toggle__label { max-width: 240px; opacity: 1; padding-right: 20px; }
+  .ny-toggle:hover .ny-toggle__ico svg { animation-duration: 4s; }
+}
+/* во включённом состоянии кнопка светится зимним градиентом */
+.ny-dock.is-on .ny-toggle {
+  background: linear-gradient(120deg, #ffcf5c 0%, #ffe6ad 34%, #cfe6ff 100%); color: var(--ny-night);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .7), 0 12px 30px -12px rgba(15, 26, 58, .6);
+}
+/* первые секунды: пульсирующее кольцо */
+.ny-toggle.is-fresh::before, .ny-toggle.is-fresh::after {
+  content: ""; position: absolute; left: 0; top: 0; width: 52px; height: 52px; border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--ny-ice); opacity: 0; pointer-events: none;
+  animation: ny-pulse 2s var(--ease-out) 3;
+}
+.ny-toggle.is-fresh::after { animation-delay: .5s; }
+@keyframes ny-pulse { 0% { transform: scale(1); opacity: .85; } 100% { transform: scale(1.9); opacity: 0; } }
+@keyframes ny-spin { to { transform: rotate(360deg); } }
+
+/* отсчёт до Нового года */
+.ny-count {
+  display: inline-flex; align-items: center; height: 52px; min-width: 0; padding: 0 18px; border-radius: var(--r-pill);
+  background: rgba(15, 26, 58, .94); color: #eef6ff; text-align: left; white-space: nowrap;
+  box-shadow: inset 0 0 0 1px rgba(140, 198, 245, .38), 0 12px 30px -14px rgba(15, 26, 58, .7);
+  animation: ny-count-in .7s var(--ease-out) .25s both; -webkit-tap-highlight-color: transparent;
+}
+@keyframes ny-count-in { from { opacity: 0; transform: translateX(-14px) scale(.94); } }
+.ny-count__full { display: grid; gap: 5px; }
+.ny-count__title { font-size: .7rem; line-height: 1; color: #b9cdea; }
+.ny-count__grid { display: flex; align-items: baseline; gap: 9px; line-height: 1; font-variant-numeric: tabular-nums; }
+.ny-count__grid b { display: inline-block; min-width: 1.5em; text-align: right; font-family: var(--f-display); font-weight: 400; font-size: .98rem; letter-spacing: -.02em; }
+.ny-count__grid span:first-child b { min-width: 0; }
+.ny-count__grid i { margin-left: 3px; font-style: normal; font-size: .7rem; color: #b9cdea; }
+.ny-count__mini, .ny-count__happy { display: none; align-items: center; gap: 7px; font-size: .9rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.ny-count__mini svg { width: 17px; height: 17px; color: var(--ny-ice); }
+.ny-count__happy svg { width: 17px; height: 17px; color: var(--ny-gold); }
+.ny-count.is-min { padding: 0 15px 0 13px; }
+.ny-count.is-min .ny-count__full { display: none; }
+.ny-count.is-min .ny-count__mini { display: inline-flex; }
+.ny-count.is-happy { cursor: default; }
+.ny-count.is-happy .ny-count__full, .ny-count.is-happy .ny-count__mini { display: none; }
+.ny-count.is-happy .ny-count__happy { display: inline-flex; }
+
+/* ---------- снег и иней ---------- */
+.ny-snow {
+  position: fixed; left: 0; top: 0; width: 100%; height: 100vh; height: 100lvh; max-width: none;
+  z-index: var(--z-snow); pointer-events: none;
+}
+.ny-frost i {
+  position: fixed; z-index: var(--z-snow); width: 36vmin; height: 28vmin; pointer-events: none;
+  animation: ny-fade 1.4s ease .2s both;
+  background: radial-gradient(closest-side, rgba(206, 232, 255, .34), rgba(206, 232, 255, .12) 55%, rgba(206, 232, 255, 0));
+}
+.ny-frost i:nth-child(1) { left: 0; top: 0; transform: translate(-50%, -50%); }
+.ny-frost i:nth-child(2) { right: 0; top: 0; transform: translate(50%, -50%); }
+.ny-frost i:nth-child(3) { left: 0; bottom: 0; transform: translate(-50%, 50%); }
+.ny-frost i:nth-child(4) { right: 0; bottom: 0; transform: translate(50%, 50%); }
+@keyframes ny-fade { from { opacity: 0; } }
+
+/* ---------- гирлянда под шапкой ---------- */
+.ny-head { position: absolute; left: 0; right: 0; top: 0; bottom: 0; z-index: 0; pointer-events: none; }
+.ny-head--free { position: fixed; bottom: auto; height: var(--header-h); z-index: calc(var(--z-header) - 1); }
+.ny-garland {
+  position: absolute; left: 0; right: 0; top: calc(100% - 3px); height: 64px;
+  transition: transform .7s var(--ease-out), opacity .5s var(--ease-out);
+  animation: ny-garland-in .9s var(--ease-out) both;
+}
+@keyframes ny-garland-in { from { opacity: 0; transform: translateY(-26px); } }
+/* шапка уехала вверх при прокрутке: гирлянда уезжает вместе с ней */
+.site-header.is-hidden .ny-garland { transform: translateY(-160px); opacity: 0; }
+.ny-garland__wire { position: absolute; left: 0; top: 0; overflow: visible; max-width: none; }
+.ny-garland__wire path { fill: none; stroke: var(--ny-wire); stroke-width: 1.6; stroke-linecap: round; }
+
+.ny-bulb {
+  position: absolute; width: 30px; height: 36px; margin: -3px 0 0 -15px; pointer-events: auto; cursor: pointer;
+  transform: rotate(var(--r, 0deg)); transform-origin: 50% 3px; -webkit-tap-highlight-color: transparent;
+}
+.ny-bulb::before {               /* патрон */
+  content: ""; position: absolute; left: 50%; top: 2px; width: 7px; height: 7px; margin-left: -3.5px;
+  border-radius: 2px 2px 1px 1px; background: #2c3c63; box-shadow: inset 0 -2px 0 rgba(255, 255, 255, .14);
+}
+.ny-bulb b {                     /* колба */
+  position: absolute; left: 50%; top: 8px; width: 12px; height: 17px; margin-left: -6px;
+  border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
+  background: var(--b, var(--ny-gold));
+  background: radial-gradient(circle at 36% 30%, #fff 0%, var(--b, var(--ny-gold)) 46%, color-mix(in srgb, var(--b, var(--ny-gold)) 72%, #1a1030) 100%);
+  transition: transform .3s var(--ease-spring);
+}
+.ny-bulb b::after {              /* свечение */
+  content: ""; position: absolute; inset: -11px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, var(--b, var(--ny-gold)) 0%, rgba(255, 255, 255, 0) 68%);
+  opacity: .22; animation: ny-twinkle 2.4s ease-in-out infinite; animation-delay: var(--d, 0s);
+}
+@media (hover: hover) and (pointer: fine) { .ny-bulb:hover b { transform: scale(1.18); } }
+@keyframes ny-twinkle { 0%, 52%, 100% { opacity: .2; } 14%, 36% { opacity: .95; } }
+.ny-bulb.is-pop b { animation: ny-pop .3s ease-in both; }
+.ny-bulb.is-back b { animation: ny-back .55s var(--ease-spring) both; }
+@keyframes ny-pop { 45% { transform: scale(1.55); opacity: 1; } 100% { transform: scale(0); opacity: 0; } }
+@keyframes ny-back { from { transform: scale(0); opacity: 0; } }
+
+/* ---------- шапки снега ---------- */
+/* на стеклянной «пилюле» шапки сайта (элемент добавляет newyear.js) */
+.ny-cap {
+  position: absolute; left: 26px; right: 26px; top: -6px; height: 16px; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='16' viewBox='0 0 240 16'%3E%3Cpath fill='%23fff' d='M0 4C10 1 22 1 34 3c12 2 22-1 36-1s22 3 36 2c14-1 24-4 40-3 14 1 24 4 38 3 14-1 22-3 36-2 10 .5 16 2 20 2v6c-8 0-10 4-16 4s-6-5-14-5c-10 0-12 3-22 3s-10-4-22-4-12 7-20 7-8-6-18-6c-12 0-14 2-24 2s-10-3-20-3-10 5-18 5-8-4-18-4-12 3-20 3-10-2-28-2z'/%3E%3C/svg%3E") repeat-x 0 0 / 240px 16px;
+  filter: drop-shadow(0 1.5px 1px rgba(52, 96, 170, .3));
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 22px, #000 calc(100% - 22px), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 22px, #000 calc(100% - 22px), transparent);
+}
+/* на главных кнопках: тонкая снежная кромка по верхнему краю */
+html.ny .btn--sunset::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 8px; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='8' viewBox='0 0 60 8'%3E%3Cpath fill='%23fff' d='M0 0h60v3c-4 0-5 4-10 4s-5-3-10-3c-6 0-6 4-12 4s-5-5-11-5-6 3-11 3-4-3-6-3z'/%3E%3C/svg%3E") repeat-x 0 0 / 60px 8px;
+  filter: drop-shadow(0 1px 0 rgba(52, 96, 170, .28));
+}
+
+/* ---------- шапочка на логотипе ---------- */
+.ny-anchor { position: relative; }
+.ny-hat {
+  position: absolute; left: -.52em; top: -.42em; width: 1.1em; height: .96em; pointer-events: none;
+  transform: rotate(-24deg); transform-origin: 50% 100%;
+  animation: ny-hat-in .8s var(--ease-spring) .35s both;
+}
+.ny-hat svg { width: 100%; height: 100%; max-width: none; overflow: visible; filter: drop-shadow(0 1px 1.5px rgba(15, 26, 58, .35)); }
+@keyframes ny-hat-in { from { opacity: 0; transform: translateY(-18px) rotate(10deg); } }
+
+/* ---------- поздравление ---------- */
+.ny-greet {
+  position: fixed; z-index: var(--z-float); left: 50%; top: calc(var(--header-h) + 58px + env(safe-area-inset-top, 0px));
+  display: flex; align-items: center; gap: 12px; width: max-content; max-width: min(calc(100vw - 28px), 560px);
+  padding: 8px 8px 8px 18px; border-radius: var(--r-m);
+  background: var(--ny-night); color: #f4f7fc;
+  box-shadow: inset 0 0 0 1px rgba(255, 207, 92, .55), 0 26px 60px -26px rgba(15, 26, 58, .8);
+  opacity: 0; transform: translate(-50%, -18px) scale(.96); pointer-events: none;
+  transition: opacity .5s var(--ease-out), transform .7s var(--ease-out);
+}
+.ny-greet.is-in { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+.ny-greet__ico { flex: none; display: grid; place-items: center; color: var(--ny-gold); }
+.ny-greet__ico svg { width: 22px; height: 22px; animation: ny-spin 12s linear infinite; }
+.ny-greet__text { margin: 0; font-size: .95rem; font-weight: 500; line-height: 1.35; text-wrap: balance; }
+.ny-greet__close {
+  flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: #b9cdea;
+  transition: color .3s, background-color .3s;
+}
+.ny-greet__close:hover { color: #fff; background: rgba(255, 255, 255, .1); }
+.ny-greet__close svg { width: 16px; height: 16px; }
+
+/* ---------- подарочный сертификат ---------- */
+.ny-promo { padding-block: clamp(56px, 8vw, 112px); }
+.ny-gift {
+  --bx: 68px;                                   /* центр ленты от правого края */
+  --bw: 26px;                                   /* ширина ленты */
+  --bow: 132px;                                 /* ширина банта */
+  --band-off: scaleX(0);
+  position: relative; isolation: isolate; padding: 132px 24px 28px; border-radius: var(--r-l);
+  color: #fff8f4;
+  background: radial-gradient(130% 150% at 0% 0%, #c02f4b 0%, #a3233f 46%, #74162f 100%);
+  box-shadow: var(--sh-lift);
+  opacity: 0; transform: translateY(44px);
+  transition: opacity .9s var(--ease-out), transform 1.1s var(--ease-out), box-shadow .6s var(--ease-out);
+}
+.ny-promo.is-in .ny-gift { opacity: 1; transform: none; }
+/* узор обёрточной бумаги */
+.ny-gift::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; opacity: .5;
+  background:
+    radial-gradient(rgba(255, 255, 255, .2) 1.3px, transparent 1.8px) 0 0 / 28px 28px,
+    radial-gradient(rgba(255, 207, 92, .26) 1.3px, transparent 1.8px) 14px 14px / 28px 28px;
+  -webkit-mask-image: linear-gradient(115deg, transparent 20%, #000 100%);
+  mask-image: linear-gradient(115deg, transparent 20%, #000 100%);
+}
+.ny-gift__body { position: relative; display: grid; justify-items: start; gap: 16px; }
+.ny-gift__title {
+  font-family: var(--f-display); font-weight: 300; font-size: clamp(1.5rem, 3.6vw, 3rem); line-height: 1.08;
+  letter-spacing: -.035em; text-transform: lowercase; text-wrap: balance; max-width: 16ch;
+}
+.ny-gift__text { margin: 0; max-width: 46ch; font-size: var(--fs-lead); line-height: 1.5; color: rgba(255, 248, 244, .92); text-wrap: pretty; }
+.ny-gift__btn { margin-top: 8px; }
+
+.ny-gift__deco { position: absolute; inset: 0; pointer-events: none; }
+/* на телефоне лента идёт поперёк над текстом, на широком экране сверху вниз справа от текста */
+.ny-gift__band {
+  position: absolute; left: 0; right: 0; top: 46px; height: var(--bw);
+  background: linear-gradient(180deg, #dc9a2e 0%, #ffcf5c 22%, #fff1bd 50%, #ffcf5c 78%, #dc9a2e 100%);
+  box-shadow: 0 0 0 1px rgba(116, 22, 47, .25);
+  transform-origin: 0 50%; transition: transform .8s var(--ease-in-out) .12s, opacity .5s ease .3s;
+}
+.ny-bow {
+  position: absolute; right: calc(var(--bx) - var(--bow) / 2); top: calc(46px + var(--bw) / 2 - var(--bow) * .282); width: var(--bow); height: auto; max-width: none;
+  overflow: visible; filter: drop-shadow(0 8px 10px rgba(74, 12, 30, .45));
+}
+.ny-bow__loop, .ny-bow__tail, .ny-bow__knot { transform-box: view-box; transform-origin: 110px 62px; }
+.ny-bow__loop { transition: transform .8s var(--ease-in-out), opacity .5s ease .25s; }
+.ny-bow__tail { transition: transform .8s var(--ease-in-out) .08s, opacity .5s ease .3s; }
+.ny-bow__knot { transition: transform .6s var(--ease-in-out) .1s, opacity .4s ease .3s; }
+.ny-gift__seal {
+  position: absolute; right: calc(var(--bx) - 30px); top: 29px; display: grid; place-items: center; width: 60px; height: 60px;
+  border-radius: 50%; color: var(--ny-berry-deep);
+  background: linear-gradient(135deg, #fff1bd, #ffcf5c 55%, #dc9a2e);
+  box-shadow: 0 0 0 6px rgba(255, 207, 92, .18), 0 14px 30px -12px rgba(74, 12, 30, .7);
+  opacity: 0; transform: scale(.3) rotate(-40deg);
+  transition: opacity .4s ease, transform .7s var(--ease-spring);
+}
+.ny-gift__seal svg { width: 28px; height: 28px; }
+
+/* бант развязывается: при наведении, при фокусе на кнопке, на телефоне по касанию */
+.ny-gift.is-open .ny-bow__loop--l, .ny-gift:focus-within .ny-bow__loop--l { transform: rotate(-58deg) scale(.12); opacity: 0; }
+.ny-gift.is-open .ny-bow__loop--r, .ny-gift:focus-within .ny-bow__loop--r { transform: rotate(58deg) scale(.12); opacity: 0; }
+.ny-gift.is-open .ny-bow__tail--l, .ny-gift:focus-within .ny-bow__tail--l { transform: translate(-26px, 46px) rotate(-22deg); opacity: 0; }
+.ny-gift.is-open .ny-bow__tail--r, .ny-gift:focus-within .ny-bow__tail--r { transform: translate(26px, 46px) rotate(22deg); opacity: 0; }
+.ny-gift.is-open .ny-bow__knot, .ny-gift:focus-within .ny-bow__knot { transform: scale(0); opacity: 0; }
+.ny-gift.is-open .ny-gift__band, .ny-gift:focus-within .ny-gift__band { transform: var(--band-off); opacity: 0; }
+.ny-gift.is-open .ny-gift__seal, .ny-gift:focus-within .ny-gift__seal { opacity: 1; transform: none; transition-delay: .45s; }
+@media (hover: hover) and (pointer: fine) {
+  .ny-gift:hover .ny-bow__loop--l { transform: rotate(-58deg) scale(.12); opacity: 0; }
+  .ny-gift:hover .ny-bow__loop--r { transform: rotate(58deg) scale(.12); opacity: 0; }
+  .ny-gift:hover .ny-bow__tail--l { transform: translate(-26px, 46px) rotate(-22deg); opacity: 0; }
+  .ny-gift:hover .ny-bow__tail--r { transform: translate(26px, 46px) rotate(22deg); opacity: 0; }
+  .ny-gift:hover .ny-bow__knot { transform: scale(0); opacity: 0; }
+  .ny-gift:hover .ny-gift__band { transform: var(--band-off); opacity: 0; }
+  .ny-gift:hover .ny-gift__seal { opacity: 1; transform: none; transition-delay: .45s; }
+  .ny-gift:hover { box-shadow: var(--sh-lift), 0 0 0 1px rgba(255, 207, 92, .45), 0 0 80px -20px rgba(255, 207, 92, .5); }
+}
+
+@media (min-width: 720px) {
+  .ny-gift {
+    --bx: clamp(120px, 20%, 270px); --bw: clamp(34px, 3.6vw, 50px); --bow: clamp(180px, 21vw, 280px); --band-off: scaleY(0);
+    padding: clamp(40px, 5vw, 72px); padding-right: calc(var(--bx) + var(--bow) / 2 + 24px);
+    min-height: clamp(300px, 30vw, 400px); display: grid; align-items: center;
+  }
+  .ny-gift__band {
+    left: auto; top: 0; bottom: 0; right: calc(var(--bx) - var(--bw) / 2); width: var(--bw); height: auto; transform-origin: 50% 100%;
+    background: linear-gradient(90deg, #dc9a2e 0%, #ffcf5c 22%, #fff1bd 50%, #ffcf5c 78%, #dc9a2e 100%);
+  }
+  .ny-bow { top: 50%; margin-top: calc(var(--bow) * -.36); }
+  .ny-gift__seal { top: 50%; right: calc(var(--bx) - 48px); width: 96px; height: 96px; margin-top: -48px; }
+  .ny-gift__seal svg { width: 44px; height: 44px; }
+}
+
+/* ---------- меньше движения: без мигания и вращения ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .ny-toggle__ico svg, .ny-greet__ico svg, .ny-count, .ny-frost i, .ny-garland, .ny-hat { animation: none; }
+  .ny-toggle.is-fresh::before, .ny-toggle.is-fresh::after { animation: none; opacity: .6; }
+  .ny-toggle.is-fresh::after { display: none; }
+  .ny-bulb b::after { animation: none; opacity: .7; }
+  .ny-bulb.is-pop b, .ny-bulb.is-back b { animation: none; }
+  .ny-gift { opacity: 1; transform: none; }
+}
+
+@media print {
+  .ny-dock, .ny-snow, .ny-frost, .ny-head, .ny-greet, .ny-wave, .ny-cap, .ny-hat { display: none !important; }
+}

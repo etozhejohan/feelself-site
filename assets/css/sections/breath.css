@@ -1,0 +1,237 @@
+/* =========================================================================
+   Секция «Минута для себя» (breath): закат над Волгой, солнце = круг дыхания
+   ========================================================================= */
+
+.s-breath {
+  --breath-size: clamp(232px, min(64vw, 44vh), 400px);
+  /* цвета для canvas (читаются из JS) */
+  --breath-glint: var(--c-amber);
+  --breath-glint-2: var(--c-peach);
+  --breath-foam: var(--c-silk);
+  --breath-wave: var(--c-lilac);
+  /* оттенки сцены (в новогоднем режиме становятся холодными) */
+  --breath-sky-top: rgba(255, 111, 145, .3);
+  --breath-sky-low: rgba(255, 200, 87, .3);
+  --breath-afterglow: rgba(255, 111, 145, .7);
+  --breath-water-top: var(--c-rose);
+  --breath-water-mid: rgba(111, 75, 216, .3);
+  --breath-mirror: rgba(255, 200, 87, .55);
+  --breath-mirror-2: rgba(255, 179, 138, .2);
+  padding-block: 0;
+  overflow: hidden;
+  overflow: clip;
+  isolation: isolate;
+}
+
+/* ---------- небо ---------- */
+.s-breath__air { position: relative; padding-top: clamp(72px, 9vw, 136px); padding-bottom: clamp(30px, 4.4vw, 54px); }
+.s-breath__sky,
+.s-breath__night { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+/* розовая высота сверху, тёплый свет у горизонта, пара перистых облаков */
+.s-breath__sky {
+  background:
+    radial-gradient(30% 1.6% at 12% 58%, rgba(247, 241, 245, .2) 0%, rgba(247, 241, 245, 0) 100%),
+    radial-gradient(22% 1.2% at 22% 63%, rgba(247, 241, 245, .14) 0%, rgba(247, 241, 245, 0) 100%),
+    radial-gradient(34% 1.8% at 86% 44%, rgba(247, 241, 245, .2) 0%, rgba(247, 241, 245, 0) 100%),
+    radial-gradient(20% 1.2% at 76% 50%, rgba(247, 241, 245, .13) 0%, rgba(247, 241, 245, 0) 100%),
+    linear-gradient(180deg, var(--breath-sky-top) 0%, transparent 46%, transparent 62%, var(--breath-sky-low) 100%);
+}
+/* сумерки после практики */
+.s-breath__night {
+  opacity: 0;
+  transition: opacity 1.6s var(--ease-in-out);
+  background:
+    radial-gradient(1.5px 1.5px at 12% 6%, var(--c-silk) 50%, transparent 100%),
+    radial-gradient(1px 1px at 27% 3.5%, var(--c-silk) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 44% 8%, var(--c-silk) 50%, transparent 100%),
+    radial-gradient(1px 1px at 61% 4%, var(--c-silk) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 78% 7.5%, var(--c-silk) 50%, transparent 100%),
+    radial-gradient(1px 1px at 91% 3%, var(--c-silk) 50%, transparent 100%),
+    radial-gradient(1px 1px at 8% 44%, var(--c-silk) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 22% 49%, var(--c-silk) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 81% 43%, var(--c-silk) 50%, transparent 100%),
+    radial-gradient(1px 1px at 93% 48%, var(--c-silk) 50%, transparent 100%),
+    radial-gradient(72% 36% at 50% 100%, var(--breath-afterglow) 0%, transparent 100%),
+    linear-gradient(180deg, var(--c-dusk) 0%, var(--c-dusk-2) 46%, var(--c-dusk-3) 80%, var(--c-violet) 100%);
+}
+.s-breath[data-state="done"] .s-breath__night { opacity: 1; transition-duration: 3.2s; }
+
+/* ---------- заголовок ---------- */
+.s-breath__head {
+  position: relative; z-index: 2;
+  justify-items: center; text-align: center; margin-inline: auto;
+  margin-bottom: clamp(26px, 3.6vw, 48px);
+  color: var(--fg);
+  transition: color 1.4s var(--ease-in-out);
+}
+.s-breath__head .lead { color: inherit; }
+.s-breath[data-state="done"] .s-breath__head { color: var(--c-silk); transition: color 2.4s var(--ease-in-out) .5s; }
+
+/* ---------- сцена: солнце, кольцо, подпись ---------- */
+.s-breath__stage {
+  position: relative;
+  width: var(--breath-size); height: var(--breath-size);
+  margin: 0 auto;
+}
+.s-breath__orb {
+  position: absolute; inset: 0; z-index: 1;
+  transition: transform 2s var(--ease-in-out);
+}
+/* солнце садится за воду (берег с водой лежит слоем выше) */
+.s-breath[data-state="done"] .s-breath__orb { transform: translateY(128%); transition-duration: 3.4s; }
+
+.s-breath__halo {
+  position: absolute; inset: -44%; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, .58) 0%, rgba(255, 200, 87, .44) 36%, rgba(255, 179, 138, .18) 62%, rgba(255, 179, 138, 0) 100%);
+  opacity: .5; transform: scale(.8);
+  will-change: transform, opacity;
+}
+.s-breath__sun {
+  position: absolute; inset: 8%; border-radius: 50%;
+  background: radial-gradient(circle at 50% 40%, var(--c-white) 0%, var(--c-amber) 48%, var(--c-peach) 100%);
+  box-shadow: 0 0 calc(var(--breath-size) * .14) rgba(255, 200, 87, .8), 0 0 calc(var(--breath-size) * .4) rgba(255, 179, 138, .45);
+  transform: scale(.8);
+  will-change: transform;
+}
+/* на закате солнце краснеет */
+.s-breath__sun::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit;
+  background: radial-gradient(circle at 50% 40%, var(--c-peach) 0%, var(--c-rose) 70%);
+  opacity: 0; transition: opacity 1.6s var(--ease-in-out);
+}
+.s-breath[data-state="done"] .s-breath__sun::after { opacity: 1; transition-duration: 3s; }
+
+.s-breath__ring {
+  position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%;
+  overflow: visible; transform: rotate(-90deg);
+  opacity: .7; transition: opacity 1.2s var(--ease-out);
+}
+.s-breath__track { fill: none; stroke: var(--line); stroke-width: .5; }
+.s-breath__progs { opacity: 0; transition: opacity .8s var(--ease-out); }
+.s-breath__prog { fill: none; stroke: var(--fg); stroke-width: .9; stroke-linecap: round; stroke-dasharray: 0 100; opacity: 0; }
+.s-breath[data-state="run"] .s-breath__ring,
+.s-breath[data-state="paused"] .s-breath__ring { opacity: 1; }
+.s-breath[data-state="run"] .s-breath__progs,
+.s-breath[data-state="paused"] .s-breath__progs { opacity: 1; }
+.s-breath[data-state="done"] .s-breath__ring { opacity: 0; }
+.s-breath.is-still .s-breath__progs { display: none; }
+
+.s-breath__center {
+  position: absolute; inset: 0; z-index: 1;
+  display: grid; place-content: center; justify-items: center; gap: .2em;
+  text-align: center; color: var(--c-dusk); pointer-events: none;
+  opacity: 0; transition: opacity .7s var(--ease-out);
+}
+.s-breath[data-state="run"] .s-breath__center,
+.s-breath[data-state="paused"] .s-breath__center { opacity: 1; }
+.s-breath__labels { display: grid; justify-items: center; }
+.s-breath__label {
+  grid-area: 1 / 1;
+  max-width: calc(var(--breath-size) * .86);
+  font-family: var(--f-display); font-weight: 300; font-size: clamp(1.5rem, 6.6vw, 2.3rem);
+  line-height: 1.1; letter-spacing: -.035em; text-transform: lowercase; overflow-wrap: anywhere;
+}
+.s-breath__count {
+  min-height: 1.3em;
+  font-size: clamp(1.15rem, 4.6vw, 1.5rem); font-weight: 500; line-height: 1.3;
+  font-variant-numeric: tabular-nums; opacity: .8;
+}
+
+/* ---------- финал ---------- */
+.s-breath__done {
+  position: absolute; left: 50%; top: 50%; z-index: 3;
+  width: min(100vw - 2 * var(--gutter), 30rem);
+  display: grid; justify-items: center; gap: clamp(18px, 2.4vw, 28px);
+  text-align: center; color: var(--c-silk);
+  opacity: 0; visibility: hidden; transform: translate(-50%, calc(-50% + 16px));
+  transition: opacity .4s var(--ease-out), transform .4s var(--ease-out), visibility 0s .4s;
+}
+.s-breath[data-state="done"] .s-breath__done {
+  opacity: 1; visibility: visible; transform: translate(-50%, -50%);
+  transition: opacity 1.4s var(--ease-out) 2.2s, transform 1.6s var(--ease-out) 2.2s, visibility 0s 2.2s;
+}
+.s-breath__phrase { font-size: clamp(1.25rem, 2.3vw, 1.8rem); font-weight: 300; line-height: 1.25; text-wrap: balance; }
+
+/* ---------- вода ---------- */
+.s-breath__shore {
+  --fg: var(--c-silk);
+  --muted: rgba(247, 241, 245, .78);
+  --line: rgba(247, 241, 245, .34);
+  position: relative; z-index: 2;
+  padding: clamp(30px, 4.4vw, 54px) 0 clamp(54px, 7.5vw, 104px);
+  color: var(--fg);
+  background:
+    linear-gradient(180deg, transparent 0%, var(--breath-water-mid) 30%, transparent 70%),
+    linear-gradient(180deg, var(--breath-water-top) 0%, var(--c-dusk-3) 50%, var(--c-dusk-2) 100%);
+}
+.s-breath__water { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+/* отражение солнца у горизонта */
+.s-breath__water::before {
+  content: ""; position: absolute; inset: 0;
+  background: radial-gradient(clamp(150px, 26%, 420px) 92% at 50% 0%, var(--breath-mirror) 0%, var(--breath-mirror-2) 46%, transparent 100%);
+  transition: opacity 3s var(--ease-in-out);
+}
+/* вода темнеет вместе с небом */
+.s-breath__water::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(180deg, var(--c-dusk-3) 0%, var(--c-dusk) 100%);
+  opacity: 0; transition: opacity 1.6s var(--ease-in-out);
+}
+.s-breath[data-state="done"] .s-breath__water::before { opacity: .25; }
+.s-breath[data-state="done"] .s-breath__water::after { opacity: .62; transition-duration: 3.2s; }
+.s-breath__canvas { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; z-index: 1; }
+/* дальний берег на горизонте */
+.s-breath__bank {
+  position: absolute; left: 0; bottom: calc(100% - 1px);
+  width: 100%; height: clamp(9px, 1.5vw, 18px); max-width: none;
+  fill: var(--c-dusk-3); opacity: .6; pointer-events: none;
+}
+
+.s-breath__panel { position: relative; z-index: 1; display: grid; justify-items: center; gap: clamp(22px, 2.8vw, 30px); }
+.s-breath__controls { display: grid; justify-items: center; gap: clamp(18px, 2.2vw, 24px); }
+.s-breath__dots { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; max-width: 280px; }
+.s-breath__dot {
+  width: 10px; height: 10px; border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px rgba(247, 241, 245, .7);
+  transition: transform .8s var(--ease-out), background-color .8s var(--ease-out), box-shadow .8s var(--ease-out);
+}
+.s-breath__dot.is-current { transform: scale(1.45); background: rgba(255, 200, 87, .5); box-shadow: inset 0 0 0 1.5px var(--c-amber); }
+.s-breath__dot.is-done { background: var(--c-amber); box-shadow: inset 0 0 0 1.5px var(--c-amber); }
+.s-breath__lap { min-height: 1.6em; font-weight: 500; font-variant-numeric: tabular-nums; text-shadow: 0 1px 10px rgba(34, 26, 56, .7); }
+.s-breath__btn { min-width: 236px; }
+.s-breath__shore .btn--ghost { --_bg: rgba(34, 26, 56, .4); }
+.s-breath__btn-text { display: inline-block; }
+.s-breath__shore .btn:focus-visible { outline-color: var(--c-silk); }
+.s-breath__note { max-width: 36ch; margin: 0; text-align: center; color: var(--muted); text-shadow: 0 1px 10px rgba(34, 26, 56, .7); }
+
+/* ---------- новогодний режим: вместо солнца холодная зимняя луна ---------- */
+html.ny .s-breath {
+  --breath-glint: var(--c-silk); --breath-glint-2: var(--c-haze);
+  --breath-sky-top: rgba(98, 168, 241, .3);
+  --breath-sky-low: rgba(244, 247, 252, .45);
+  --breath-afterglow: rgba(98, 168, 241, .55);
+  --breath-water-top: var(--c-lilac);
+  --breath-water-mid: transparent;
+  --breath-mirror: rgba(244, 247, 252, .5);
+  --breath-mirror-2: rgba(221, 233, 248, .18);
+}
+html.ny .s-breath__sun {
+  background: radial-gradient(circle at 42% 36%, var(--c-white) 0%, var(--c-silk) 52%, var(--c-haze) 100%);
+  box-shadow: 0 0 calc(var(--breath-size) * .14) rgba(247, 241, 245, .85), 0 0 calc(var(--breath-size) * .4) rgba(169, 140, 240, .5);
+}
+html.ny .s-breath__sun::after { background: radial-gradient(circle at 42% 36%, var(--c-haze) 0%, var(--c-lilac) 80%); }
+html.ny .s-breath__halo { background: radial-gradient(closest-side, rgba(255, 255, 255, .6) 0%, rgba(233, 224, 247, .4) 38%, rgba(169, 140, 240, .16) 64%, rgba(169, 140, 240, 0) 100%); }
+html.ny .s-breath__dot.is-current { background: rgba(247, 241, 245, .45); box-shadow: inset 0 0 0 1.5px var(--c-silk); }
+html.ny .s-breath__dot.is-done { background: var(--c-silk); box-shadow: inset 0 0 0 1.5px var(--c-silk); }
+
+/* на тач-экранах наведение «залипает» после нажатия: возвращаем кнопке спокойный вид */
+@media (hover: none) {
+  .s-breath__btn.btn--ghost:hover { color: var(--_fg); box-shadow: inset 0 0 0 1.5px var(--line); }
+  .s-breath__btn.btn--ghost:hover::before { opacity: 0; }
+}
+
+/* ---------- широкие экраны ---------- */
+@media (min-width: 768px) {
+  .s-breath__dots { max-width: 420px; gap: 14px; }
+  .s-breath__dot { width: 12px; height: 12px; }
+}

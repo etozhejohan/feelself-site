@@ -1,0 +1,84 @@
+/* =========================================================================
+   Секция «Частые вопросы» (.s-faq), тон silk
+   Идея: за открытым ответом разливается тёплое пятно, как свет из окна.
+   ========================================================================= */
+
+.s-faq__grid { display: grid; gap: clamp(28px, 5vw, 72px); }
+
+.s-faq__aside { display: grid; gap: 22px; justify-items: start; align-content: start; }
+.s-faq__title { overflow-wrap: anywhere; }
+
+/* ---------- список ---------- */
+.s-faq__list { --ext: clamp(10px, 1.6vw, 26px); --sign: 44px; display: grid; }
+
+.s-faq__item { position: relative; isolation: isolate; }
+.s-faq__item::after, .s-faq__item:first-child::before { content: ""; position: absolute; inset-inline: 0; bottom: 0; height: 1px; background: var(--line); transition: opacity .4s; }
+.s-faq__item:first-child::before { bottom: auto; top: 0; }
+.s-faq__item.is-open::after, .s-faq__item.is-open:first-child::before { opacity: 0; }
+
+/* подложка открытой строки: чуть шире списка */
+.s-faq__light { position: absolute; z-index: -1; inset: -1px calc(var(--ext) * -1); border-radius: var(--r-m); overflow: hidden; pointer-events: none;
+  background: var(--surface); box-shadow: var(--sh-soft); opacity: 0; transform: scaleX(.965);
+  transition: opacity .45s var(--ease-out), transform .8s var(--ease-out); }
+.s-faq__item.is-open .s-faq__light { opacity: 1; transform: none; }
+
+/* закатное пятно: растёт от точки нажатия */
+.s-faq__glow { position: absolute; inset: 0; opacity: 0; transform: scale(.25); transform-origin: var(--gx, 88%) 0;
+  background:
+    radial-gradient(ellipse 78% 115% at var(--gx, 88%) 0%,
+      color-mix(in srgb, var(--c-amber) 46%, transparent) 0%,
+      color-mix(in srgb, var(--c-peach) 34%, transparent) 34%,
+      color-mix(in srgb, var(--c-rose) 13%, transparent) 60%,
+      transparent 80%);
+  transition: opacity .5s var(--ease-out), transform 1.3s var(--ease-out); }
+.s-faq__item.is-open .s-faq__glow { opacity: 1; transform: none; transition-duration: .9s, 1.5s; }
+
+/* «окно»: косой прямоугольник света с переплётом */
+.s-faq__window { position: absolute; right: 9%; bottom: -52px; width: clamp(88px, 15%, 132px); aspect-ratio: 5 / 6;
+  -webkit-mask-image: linear-gradient(to top, #000 40%, transparent 96%); mask-image: linear-gradient(to top, #000 40%, transparent 96%);
+  display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 7px;
+  opacity: 0; transform: translate(26px, 22px) skewX(-17deg); transform-origin: 100% 100%;
+  transition: opacity .5s var(--ease-out), transform 1.2s var(--ease-out); }
+.s-faq__window i { display: block; border-radius: 4px;
+  background: linear-gradient(170deg, color-mix(in srgb, var(--c-amber) 62%, transparent), color-mix(in srgb, var(--c-peach) 30%, transparent)); }
+.s-faq__item.is-open .s-faq__window { opacity: .5; transform: skewX(-17deg); transition-delay: .18s; transition-duration: 1s, 1.4s; }
+
+/* ---------- вопрос ---------- */
+.s-faq__h { font: inherit; }
+.s-faq__q { display: grid; grid-template-columns: minmax(0, 1fr) var(--sign); align-items: center; gap: 16px; width: 100%; min-height: 72px;
+  padding-block: clamp(18px, 2.2vw, 28px); text-align: left; color: var(--fg); -webkit-tap-highlight-color: transparent; }
+.s-faq__q-text { font-family: var(--f-display); font-weight: 400; font-size: clamp(1.02rem, .82rem + 1.05vw, 1.62rem); line-height: 1.22;
+  letter-spacing: -.025em; text-wrap: balance; overflow-wrap: anywhere; transition: transform .7s var(--ease-out); }
+.s-faq__item.is-open .s-faq__q-text { transform: translateX(2px); }
+
+/* плюс, который становится минусом */
+.s-faq__sign { position: relative; width: var(--sign); height: var(--sign); border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--line);
+  transition: transform .7s var(--ease-out), background-color .4s, box-shadow .4s, color .4s; }
+.s-faq__sign i { position: absolute; left: 50%; top: 50%; width: 16px; height: 1.5px; margin: -.75px 0 0 -8px; border-radius: 2px; background: currentColor;
+  transition: transform .7s var(--ease-out); }
+.s-faq__sign i:last-child { transform: rotate(90deg); }
+.s-faq__q:hover .s-faq__sign { box-shadow: inset 0 0 0 1.5px var(--fg); }
+.s-faq__item.is-open .s-faq__sign { transform: rotate(180deg); background: var(--fg); color: var(--bg); box-shadow: none; }
+.s-faq__item.is-open .s-faq__sign i:last-child { transform: rotate(0deg); }
+
+/* ---------- ответ: плавная высота через grid ---------- */
+.s-faq__panel { display: grid; grid-template-rows: 0fr; visibility: hidden;
+  transition: grid-template-rows .7s var(--ease-out), visibility 0s linear .7s; }
+.s-faq__item.is-open .s-faq__panel { grid-template-rows: 1fr; visibility: visible; transition-delay: 0s, 0s; }
+.s-faq__panel-inner { min-height: 0; overflow: hidden; }
+.s-faq__a { padding: 0 calc(var(--sign) + 16px) clamp(22px, 2.6vw, 32px) 0; color: var(--muted); font-size: 1.04rem; line-height: 1.62;
+  opacity: 0; transform: translateY(-8px); transition: opacity .35s var(--ease-out), transform .6s var(--ease-out); }
+.s-faq__item.is-open .s-faq__a { opacity: 1; transform: none; transition-delay: .14s; transition-duration: .6s, .8s; }
+
+/* ---------- планшет и десктоп ---------- */
+@media (min-width: 768px) {
+  .s-faq__q-text { font-weight: 300; }
+  .s-faq__list { --sign: 48px; }
+}
+@media (min-width: 1000px) {
+  .s-faq__grid { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); align-items: start; }
+  .s-faq__aside { position: sticky; top: calc(var(--header-h) + 40px); gap: 34px; }
+}
+
+/* новогодний штрих: свет чуть холоднее, как от гирлянды */
+html.ny .s-faq__window i { background: linear-gradient(170deg, color-mix(in srgb, var(--c-amber) 55%, transparent), color-mix(in srgb, var(--c-lilac) 34%, transparent)); }

@@ -1,0 +1,151 @@
+/* =========================================================================
+   Первый экран: закатное небо, шёлковые гамаки (canvas), крупное слово.
+   ========================================================================= */
+
+.s-hero {
+  position: relative; isolation: isolate; overflow: hidden;
+  display: grid; min-height: 100vh; min-height: max(620px, 100svh);
+  padding-block: calc(var(--header-h) + 12px) 0;
+  /* вертикальный скролл остаётся за страницей, горизонтальным движением можно тянуть ткань */
+  touch-action: pan-y pinch-zoom;
+}
+.s-hero.is-over-cloth { cursor: grab; }
+.s-hero.is-grabbing, .s-hero.is-grabbing * { cursor: grabbing; -webkit-user-select: none; user-select: none; }
+
+/* ---------- небо ---------- */
+.s-hero__sky {
+  position: absolute; inset: 0; z-index: -3; overflow: hidden; pointer-events: none;
+  background: linear-gradient(180deg, var(--c-dusk) 0%, var(--c-dusk) 30%, var(--c-dusk-2) 68%, var(--c-dusk-3) 100%);
+}
+/* свечение заката у горизонта */
+.s-hero__sky::before {
+  content: ""; position: absolute; left: -30%; right: -30%; bottom: -2px; height: 70%;
+  background: radial-gradient(ellipse 56% 100% at 50% 100%, var(--c-amber) 0%, var(--c-rose) 17%, var(--c-violet) 44%, transparent 72%);
+  opacity: .46;
+}
+/* редкие звёзды в верхней части */
+.s-hero__sky::after {
+  content: ""; position: absolute; inset: 0; opacity: .55;
+  background-image:
+    radial-gradient(circle at 7% 16%, var(--c-silk) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 18% 34%, var(--c-haze) 0 .8px, transparent 1.4px),
+    radial-gradient(circle at 29% 11%, var(--c-silk) 0 .9px, transparent 1.5px),
+    radial-gradient(circle at 41% 25%, var(--c-haze) 0 .7px, transparent 1.3px),
+    radial-gradient(circle at 52% 8%, var(--c-silk) 0 1.1px, transparent 1.7px),
+    radial-gradient(circle at 63% 31%, var(--c-haze) 0 .7px, transparent 1.3px),
+    radial-gradient(circle at 74% 14%, var(--c-silk) 0 .9px, transparent 1.5px),
+    radial-gradient(circle at 86% 27%, var(--c-haze) 0 .8px, transparent 1.4px),
+    radial-gradient(circle at 94% 9%, var(--c-silk) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 35% 44%, var(--c-haze) 0 .7px, transparent 1.3px),
+    radial-gradient(circle at 12% 52%, var(--c-silk) 0 .7px, transparent 1.3px);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 30%, transparent 62%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 30%, transparent 62%);
+}
+
+/* ---------- ткань ---------- */
+.s-hero__cloth { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; max-width: none; pointer-events: none; }
+
+/* затемнение под текстом: ткань уходит в тень, буквы читаются */
+.s-hero__shade {
+  position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .74;
+  background: linear-gradient(0deg, var(--c-dusk) 0%, var(--c-dusk) 26%, transparent 64%);
+}
+
+/* ---------- раскладка: одна колонка, прижата к низу ---------- */
+.s-hero__inner { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-content: end; justify-items: start; min-height: 100%; }
+
+.s-hero__title { margin: 0 0 14px -.045em; padding-bottom: .08em; color: var(--fg);
+  /* мягкий ореол цвета неба: буквы читаются и поверх ткани */
+  text-shadow: 0 0 46px var(--c-dusk), 0 0 18px var(--c-dusk-2); }
+.s-hero__word { display: inline-block; white-space: nowrap; }
+.s-hero__ch { display: inline-block; }
+.s-hero__sp { display: inline-block; width: .28em; }
+
+.s-hero__sub { max-width: 34ch; margin: 0 0 16px; color: var(--fg); opacity: .88; text-shadow: 0 0 22px var(--c-dusk); }
+
+/* тихая мантра */
+.s-hero__line {
+  display: flex; align-items: center; gap: 14px; margin: 0 0 16px;
+  font-family: var(--f-display); font-weight: 300; font-size: clamp(.84rem, 1.05vw, 1rem); letter-spacing: -.01em; line-height: 1.35; color: var(--accent);
+}
+.s-hero__line::before { content: ""; flex: none; width: 30px; height: 1px; background: var(--g-sunset); }
+
+/* факты: тихая строка, без плиток */
+.s-hero__facts { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 0; margin: 0 0 22px; font-size: var(--fs-small); line-height: 1.5; }
+.s-hero__fact { display: inline-flex; align-items: baseline; gap: .45em; white-space: nowrap; }
+.s-hero__fact:not(:last-child)::after { content: ""; align-self: center; width: 4px; height: 4px; margin-inline: 12px; border-radius: 50%; background: var(--g-sunset); }
+.s-hero__fact-v { font-family: var(--f-display); font-weight: 400; letter-spacing: -.02em; color: var(--fg); }
+.s-hero__fact-l { color: var(--muted); }
+
+.s-hero__cta { display: flex; flex-wrap: wrap; gap: 12px; width: 100%; }
+.s-hero__cta .btn { flex: 1 1 100%; }
+.s-hero__cta .btn--ghost { -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+
+/* ---------- нижняя строка: индикатор прокрутки ---------- */
+.s-hero__foot {
+  display: flex; align-items: center; justify-content: center; width: 100%;
+  min-height: 62px; margin-top: 6px; padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.s-hero__scroll { position: relative; flex: none; display: grid; place-items: center; width: 44px; height: 48px; border-radius: var(--r-pill); }
+.s-hero__scroll-line { position: relative; width: 1px; height: 34px; overflow: hidden; background: var(--line); }
+.s-hero__scroll-line::after { content: ""; position: absolute; left: 0; top: 0; width: 100%; height: 50%; background: var(--g-sunset); transform: translateY(-100%); animation: s-hero-drip 2.4s var(--ease-in-out) infinite; }
+@keyframes s-hero-drip { 0% { transform: translateY(-100%); } 60%, 100% { transform: translateY(200%); } }
+
+/* ---------- подсказка у ткани ---------- */
+.s-hero__hint {
+  position: absolute; z-index: 1; left: 50%; top: 30%; margin: 0; transform: translate(-50%, -50%);
+  display: grid; justify-items: center; gap: 2px; white-space: nowrap; pointer-events: none;
+  color: var(--fg); letter-spacing: .01em; opacity: 0; transition: opacity .8s var(--ease-out);
+}
+.s-hero__hint svg { width: 18px; height: 18px; opacity: .7; animation: s-hero-nudge 1.8s var(--ease-in-out) infinite; }
+.s-hero.is-in .s-hero__hint { opacity: .78; transition-delay: 3s; }
+.s-hero.is-in .s-hero__hint.is-gone, .s-hero.is-flat .s-hero__hint { opacity: 0; transition-delay: 0s; transition-duration: .4s; }
+@keyframes s-hero-nudge { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(5px); } }
+
+/* ---------- новогодняя строка ---------- */
+.s-hero__ny { display: none; align-items: center; gap: 8px; margin: 0 0 2px; color: var(--c-haze); max-width: 40ch; line-height: 1.35; }
+.s-hero__ny svg { flex: none; width: 18px; height: 18px; }
+html.ny .s-hero__ny { display: flex; }
+html.ny .s-hero__sky::before { opacity: .3; }
+
+/* ---------- вступление ---------- */
+.s-hero.is-pre .s-hero__ch { opacity: 0; transform: translate3d(0, .42em, 0); filter: blur(14px); }
+.s-hero.is-pre .s-hero__rise, .s-hero.is-pre .s-hero__ny { opacity: 0; transform: translate3d(0, 20px, 0); }
+.s-hero.is-in .s-hero__ch {
+  transition: opacity .9s var(--ease-out), transform 1.2s var(--ease-out), filter 1s var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 75ms);
+}
+.s-hero.is-in .s-hero__rise, .s-hero.is-in .s-hero__ny {
+  transition: opacity .9s var(--ease-out), transform 1.1s var(--ease-out);
+  transition-delay: calc(.62s + var(--n, 0) * .11s);
+}
+
+/* ---------- планшет ---------- */
+@media (min-width: 560px) {
+  .s-hero__cta { width: auto; }
+  .s-hero__cta .btn { flex: 0 0 auto; }
+  .s-hero__fact:not(:last-child)::after { margin-inline: 18px; }
+}
+
+/* ---------- широкий экран: текст слева, гамаки справа ---------- */
+@media (min-width: 1000px) and (min-aspect-ratio: 27/25) {
+  .s-hero__shade { opacity: .6; background: linear-gradient(90deg, var(--c-dusk) 0%, var(--c-dusk) 18%, transparent 66%); }
+  .s-hero__title { margin-bottom: 20px; }
+  .s-hero__sub { max-width: 38ch; margin-bottom: 20px; }
+  .s-hero__line { margin-bottom: 26px; }
+  .s-hero__sky::before { left: 10%; right: -40%; }
+  /* факты уходят в нижнюю строку справа, под гамаки */
+  .s-hero__facts { position: absolute; right: var(--gutter); bottom: 0; height: 76px; margin: 0; align-items: center; flex-wrap: nowrap; }
+  .s-hero__foot { min-height: 76px; margin-top: 26px; border-top: 1px solid var(--line); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .s-hero__scroll-line::after { animation: none; transform: translateY(100%); }
+  .s-hero__hint svg { animation: none; }
+}
+
+/* ---------- слева внизу живёт плавающая кнопка новогоднего режима: строку фактов держим правее неё ---------- */
+.s-hero__facts { padding-left: 58px; }
+@media (min-width: 1000px) and (min-aspect-ratio: 27/25) {
+  .s-hero__facts { padding-left: max(0px, calc(78px - var(--gutter))); }
+}

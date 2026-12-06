@@ -1,0 +1,188 @@
+/* =========================================================================
+   Секция «Цены»: абонементы-билеты
+   Перфорация сделана маской, высота линии отрыва приходит из JS в --tear.
+   ========================================================================= */
+
+/* мягкое закатное свечение за билетами (декоративный слой поверх тона) */
+.s-prices::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(56% 46% at 88% 4%, color-mix(in srgb, var(--c-violet) 30%, transparent), transparent 72%),
+    radial-gradient(48% 40% at 4% 100%, color-mix(in srgb, var(--c-rose) 13%, transparent), transparent 72%); }
+.s-prices__wrap { position: relative; }
+
+/* ---------- сетка ---------- */
+.s-prices__list { --gap: clamp(14px, 1.6vw, 22px); --cols: 1;
+  display: flex; flex-wrap: wrap; justify-content: center; gap: var(--gap); padding-top: 14px; }
+.s-prices__list[data-n="1"], .s-prices__list[data-n="2"] { justify-content: flex-start; }
+
+.s-prices__item { --notch: 11px; --bw: 1px; --pad: 22px; --price-fs: 2.6rem;
+  position: relative; isolation: isolate; display: flex; min-width: 0; max-width: 420px;
+  flex: 0 1 calc((100% - var(--gap) * (var(--cols) - 1)) / var(--cols));
+  container-type: inline-size; }
+@supports (font-size: 1cqi) {
+  .s-prices__item { --price-fs: clamp(2.3rem, 17cqi, 3.2rem); }
+}
+
+/* ---------- билет ---------- */
+.s-prices__tilt { position: relative; display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.s-prices__ticket { --tear: 50%;
+  position: relative; isolation: isolate; overflow: hidden; flex: 1; display: flex; flex-direction: column; min-width: 0;
+  border-radius: var(--r-m); background: var(--line);
+  /* две половины маски, в каждой свой полукруглый вырез на линии отрыва */
+  -webkit-mask:
+    radial-gradient(circle at 0 var(--tear), transparent calc(var(--notch) - .5px), #000 calc(var(--notch) + .5px)) 0 0 / 51% 100% no-repeat,
+    radial-gradient(circle at 100% var(--tear), transparent calc(var(--notch) - .5px), #000 calc(var(--notch) + .5px)) 100% 0 / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle at 0 var(--tear), transparent calc(var(--notch) - .5px), #000 calc(var(--notch) + .5px)) 0 0 / 51% 100% no-repeat,
+    radial-gradient(circle at 100% var(--tear), transparent calc(var(--notch) - .5px), #000 calc(var(--notch) + .5px)) 100% 0 / 51% 100% no-repeat; }
+
+/* «бумага»: внутренняя поверхность, отступает на толщину канта и повторяет вырезы */
+.s-prices__paper { position: absolute; inset: var(--bw); z-index: 0; border-radius: calc(var(--r-m) - var(--bw));
+  background:
+    linear-gradient(162deg, color-mix(in srgb, var(--c-lilac) 16%, transparent), transparent 48%),
+    var(--surface);
+  -webkit-mask:
+    radial-gradient(circle at calc(var(--bw) * -1) calc(var(--tear) - var(--bw)), transparent calc(var(--notch) + var(--bw) - .5px), #000 calc(var(--notch) + var(--bw) + .5px)) 0 0 / 51% 100% no-repeat,
+    radial-gradient(circle at calc(100% + var(--bw)) calc(var(--tear) - var(--bw)), transparent calc(var(--notch) + var(--bw) - .5px), #000 calc(var(--notch) + var(--bw) + .5px)) 100% 0 / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle at calc(var(--bw) * -1) calc(var(--tear) - var(--bw)), transparent calc(var(--notch) + var(--bw) - .5px), #000 calc(var(--notch) + var(--bw) + .5px)) 0 0 / 51% 100% no-repeat,
+    radial-gradient(circle at calc(100% + var(--bw)) calc(var(--tear) - var(--bw)), transparent calc(var(--notch) + var(--bw) - .5px), #000 calc(var(--notch) + var(--bw) + .5px)) 100% 0 / 51% 100% no-repeat; }
+
+/* ---------- перламутровый отблеск ---------- */
+.s-prices__holo { position: absolute; inset: 0; z-index: 0; overflow: hidden; border-radius: inherit; pointer-events: none;
+  opacity: .42; transition: opacity .6s var(--ease-out); }
+.s-prices__holo::before { content: ""; position: absolute; top: -25%; bottom: -25%; left: -100%; width: 300%;
+  background: linear-gradient(112deg, transparent 34%,
+    color-mix(in srgb, var(--c-lilac) 26%, transparent) 42%,
+    color-mix(in srgb, var(--c-white) 13%, transparent) 47%,
+    color-mix(in srgb, var(--c-peach) 22%, transparent) 52%,
+    color-mix(in srgb, var(--c-rose) 20%, transparent) 57%,
+    transparent 66%);
+  transform: translate3d(calc((var(--px, var(--rest, .5)) - .5) * 30%), 0, 0);
+  transition: transform .7s var(--ease-out); }
+.s-prices__holo::after { content: ""; position: absolute; left: 0; top: 0; width: 300px; height: 300px; margin: -150px 0 0 -150px; border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--c-white) 17%, transparent), transparent);
+  opacity: 0; transform: translate3d(var(--hx, 0px), var(--hy, 0px), 0);
+  transition: opacity .5s var(--ease-out), transform .25s var(--ease-out); }
+.s-prices__tilt.is-pointer .s-prices__holo { opacity: 1; }
+.s-prices__tilt.is-pointer .s-prices__holo::before { transition-duration: .35s; }
+.s-prices__tilt.is-pointer .s-prices__holo::after { opacity: 1; }
+
+/* на тач-экранах отблеск медленно переливается сам, пока секция на экране */
+@media (hover: none), (pointer: coarse) {
+  .s-prices__holo { opacity: .8; }
+  .s-prices.is-live .s-prices__tilt:not(.is-pointer) .s-prices__holo::before {
+    animation: s-prices-shimmer 7.5s var(--ease-in-out) infinite alternate;
+    animation-delay: calc(var(--i, 0) * -1.9s); }
+}
+@keyframes s-prices-shimmer { from { transform: translate3d(-15%, 0, 0); } to { transform: translate3d(15%, 0, 0); } }
+
+/* ---------- содержимое ---------- */
+.s-prices__top, .s-prices__bottom { position: relative; z-index: 1; display: flex; flex-direction: column; min-width: 0; }
+.s-prices__top { padding: calc(var(--pad) + 8px) var(--pad) 20px; gap: 6px; }
+.s-prices__bottom { flex: 1; padding: 20px var(--pad) var(--pad); gap: 22px; }
+
+.s-prices__badge { position: absolute; z-index: 2; top: -13px; left: calc(var(--pad) - 4px); max-width: calc(100% - var(--pad) * 2);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; line-height: 1.3; box-shadow: var(--sh-soft); }
+
+.s-prices__title { overflow-wrap: anywhere; }
+.s-prices__price { margin: 10px 0 0; min-height: var(--price-fs); display: flex; align-items: flex-end;
+  font-family: var(--f-display); font-weight: 300; font-size: var(--price-fs); line-height: 1; letter-spacing: -.045em; }
+.s-prices__amount { display: inline-flex; align-items: baseline; flex-wrap: wrap; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.s-prices__unit { margin-left: .32em; font-size: .52em; font-weight: 400; letter-spacing: 0; color: var(--muted); }
+.s-prices__price--text { letter-spacing: -.03em; }
+.s-prices__price--text .s-prices__amount { display: block; font-size: .52em; line-height: 1.12; font-weight: 400; white-space: normal; overflow-wrap: anywhere; padding-bottom: .12em; }
+.s-prices__price--text .s-prices__unit { font-size: .8em; }
+.s-prices__per { margin: 0; }
+
+/* пунктир отрыва между ценой и условиями */
+.s-prices__tear { position: relative; z-index: 1; flex: none; height: 2px; margin-inline: calc(var(--notch) + 7px);
+  background: repeating-linear-gradient(90deg, var(--line) 0 7px, transparent 7px 13px);
+  background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--fg) 34%, transparent) 0 7px, transparent 7px 13px); }
+
+.s-prices__features { display: grid; gap: 10px; font-size: .97rem; line-height: 1.4; }
+.s-prices__features li { display: grid; grid-template-columns: 20px 1fr; gap: 10px; align-items: start; }
+.s-prices__features svg { width: 18px; height: 18px; margin-top: .14em; color: var(--accent); }
+.s-prices__cta { margin-top: auto; white-space: normal; text-align: center; line-height: 1.15; padding: 8px 16px; }
+
+/* ---------- главный билет: живая закатная рамка, свечение, чуть крупнее ---------- */
+.s-prices__item.is-featured { --bw: 2px; }
+.s-prices__item.is-featured .s-prices__ticket { background: var(--g-sunset); }
+.s-prices__rim { position: absolute; z-index: 0; left: 50%; top: 50%; width: 320%; aspect-ratio: 1; margin: -160% 0 0 -160%; pointer-events: none;
+  background: conic-gradient(from 0deg, var(--c-amber), var(--c-rose), var(--c-lilac), var(--c-peach), var(--c-rose), var(--c-amber)); }
+.s-prices.is-live .s-prices__rim { animation: s-prices-rim 9s linear infinite; }
+@keyframes s-prices-rim { to { transform: rotate(1turn); } }
+.s-prices__item.is-featured .s-prices__paper { background:
+    radial-gradient(120% 70% at 50% -8%, color-mix(in srgb, var(--c-rose) 34%, transparent), transparent 62%),
+    radial-gradient(90% 60% at 100% 100%, color-mix(in srgb, var(--c-lilac) 22%, transparent), transparent 70%),
+    var(--surface); }
+.s-prices__item.is-featured .s-prices__num { background: var(--g-sunset); -webkit-background-clip: text; background-clip: text;
+  color: var(--c-peach); -webkit-text-fill-color: transparent; padding-right: .06em; }
+.s-prices__item.is-featured::before { content: ""; position: absolute; z-index: -1; inset: 16% 4% -2%; border-radius: 50%; pointer-events: none;
+  background: var(--g-sunset); filter: blur(44px); opacity: .34; }
+
+/* ---------- низ секции ---------- */
+.s-prices__dots { display: none; }
+.s-prices__ask { margin-top: -8px; }
+
+/* ---------- телефон: три и больше билетов листаются лентой ---------- */
+@media (max-width: 719.98px) {
+  .s-prices__list { justify-content: flex-start; }
+  .s-prices__list--ribbon { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); scrollbar-width: none;
+    margin-inline: calc(var(--gutter) * -1); padding: 18px var(--gutter) 16px; }
+  .s-prices__list--ribbon::-webkit-scrollbar { display: none; }
+  .s-prices__list--ribbon .s-prices__item { flex: 0 0 min(79vw, 320px); scroll-snap-align: start; }
+  .s-prices__list--ribbon .s-prices__item.is-featured::before { display: none; }
+  .s-prices__list--ribbon .s-prices__title { min-height: 2.4em; }
+  .s-prices__dots { display: flex; justify-content: center; gap: 9px; margin-top: 6px; }
+  .s-prices__dot { width: 6px; height: 6px; border-radius: 50%; background: var(--fg); opacity: .3;
+    transition: opacity .35s var(--ease-out), transform .35s var(--ease-out); }
+  .s-prices__dot.is-active { opacity: 1; transform: scale(1.55); }
+  .s-prices__list:not(.s-prices__list--ribbon) .s-prices__item { max-width: none; }
+}
+
+/* ---------- планшет и шире ---------- */
+@media (min-width: 720px) {
+  .s-prices__list { --cols: 2; row-gap: calc(var(--gap) + 26px); padding-top: 28px; padding-bottom: 14px; }
+  .s-prices__list[data-n="1"] { --cols: 1; }
+  .s-prices__list:not([data-n="1"]):not([data-n="2"]) .s-prices__title { min-height: 2.4em; }
+  /* главный билет выступает сверху и снизу, содержимое остаётся на одной линии с соседями */
+  .s-prices__item.is-featured { --price-fs: 2.9rem; margin-block: -14px; }
+  .s-prices__item.is-featured .s-prices__top { padding-top: calc(var(--pad) + 22px); }
+  .s-prices__item.is-featured .s-prices__bottom { padding-bottom: calc(var(--pad) + 14px); }
+  .s-prices__item.is-featured .s-prices__badge { top: -13px; }
+}
+@supports (font-size: 1cqi) {
+  @media (min-width: 720px) { .s-prices__item.is-featured { --price-fs: clamp(2.5rem, 19cqi, 3.6rem); } }
+}
+@media (min-width: 900px) {
+  .s-prices__list { --cols: 3; }
+  .s-prices__list[data-n="1"] { --cols: 1; }
+  .s-prices__list[data-n="2"], .s-prices__list[data-n="4"] { --cols: 2; }
+  .s-prices__item { --pad: 24px; }
+}
+@media (min-width: 1180px) {
+  .s-prices__list[data-n="4"], .s-prices__list[data-n="7"], .s-prices__list[data-n="8"] { --cols: 4; }
+  .s-prices__list[data-n="2"] .s-prices__item, .s-prices__list[data-n="3"] .s-prices__item { --pad: 28px; }
+}
+
+/* ---------- меньше движения ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .s-prices__rim, .s-prices__holo::before { animation: none !important; }
+}
+
+
+.s-prices__controls { display: none; }
+@media (max-width: 719.98px) {
+  .s-prices__controls { display: flex; justify-content: center; align-items: center; gap: 14px; }
+  .s-prices__nav {
+    display: grid; place-items: center; width: 44px; height: 44px;
+    color: var(--fg); border: 1px solid var(--line); border-radius: 50%;
+  }
+  .s-prices__nav[aria-disabled="true"] { opacity: .44; cursor: default; }
+  .s-prices__nav svg { width: 17px; height: 17px; }
+  .s-prices__nav:first-child svg { transform: rotate(180deg); }
+  .s-prices__controls .s-prices__dots { margin: 0; }
+}
+

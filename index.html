@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>чувствуй — демонстрационный сайт студии йоги</title>
+  <meta name="description" content="Демонстрационный сайт студии йоги «чувствуй» в Волжском. Направления, пример расписания и дыхательная практика.">
+  <meta name="theme-color" content="#221a38">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:title" content="чувствуй — демо сайта студии йоги">
+  <meta property="og:description" content="Интерактивная витрина студии в Волжском с примером расписания и цен.">
+  <meta property="og:image" content="assets/img/og.png">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+
+  <!-- Стили: база, затем секции (у каждой свой файл) -->
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/effects.css">
+  <link rel="stylesheet" href="assets/css/sections/header.css">
+  <link rel="stylesheet" href="assets/css/sections/hero.css">
+  <link rel="stylesheet" href="assets/css/sections/about.css">
+  <link rel="stylesheet" href="assets/css/sections/directions.css">
+  <link rel="stylesheet" href="assets/css/sections/schedule.css">
+  <link rel="stylesheet" href="assets/css/sections/prices.css">
+  <link rel="stylesheet" href="assets/css/sections/breath.css">
+  <link rel="stylesheet" href="assets/css/sections/gallery.css">
+  <link rel="stylesheet" href="assets/css/sections/faq.css">
+  <link rel="stylesheet" href="assets/css/sections/contacts.css">
+  <link rel="stylesheet" href="assets/css/sections/footer.css">
+  <link rel="stylesheet" href="assets/css/sections/booking.css">
+  <link rel="stylesheet" href="assets/css/newyear.css">
+  <link rel="stylesheet" href="assets/css/demo.css">
+</head>
+<body data-page="home">
+  <a class="skip-link" href="#main">Перейти к содержимому</a>
+
+  <!-- preloader:start (блок принадлежит effects) -->
+  <div id="preloader" class="preloader" aria-hidden="true">
+    <div class="preloader__stage">
+      <div class="preloader__sun"><i class="preloader__ring"></i><i class="preloader__ring"></i><i class="preloader__core"></i></div>
+      <div class="preloader__words"><span class="preloader__word preloader__word--in">вдох</span><span class="preloader__word preloader__word--out">выдох</span></div>
+    </div>
+  </div>
+  <noscript><style>.preloader{display:none!important}</style></noscript>
+  <!-- preloader:end -->
+
+  <header id="site-header" class="site-header" data-section="header"></header>
+
+  <main id="main" tabindex="-1">
+    <section id="hero"       class="s s-hero"       data-section="hero"       data-tone="dusk"   aria-label="Студия йоги чувствуй"></section>
+    <section id="about"      class="s s-about"      data-section="about"      data-tone="silk"   aria-label="О студии"></section>
+    <section id="directions" class="s s-directions" data-section="directions" data-tone="haze"   aria-label="Направления"></section>
+    <section id="schedule"   class="s s-schedule"   data-section="schedule"   data-tone="silk"   aria-label="Расписание"></section>
+    <section id="prices"     class="s s-prices"     data-section="prices"     data-tone="dusk"   aria-label="Цены"></section>
+    <section id="breath"     class="s s-breath"     data-section="breath"     data-tone="sunset" aria-label="Дыхательная практика"></section>
+    <section id="gallery"    class="s s-gallery"    data-section="gallery"    data-tone="silk"   aria-label="Иллюстрации для демо"></section>
+    <section id="faq"        class="s s-faq"        data-section="faq"        data-tone="silk"   aria-label="Частые вопросы"></section>
+    <section id="contacts"   class="s s-contacts"   data-section="contacts"   data-tone="dusk"   aria-label="Контакты"></section>
+  </main>
+
+  <footer id="site-footer" class="site-footer" data-section="footer" data-tone="dusk"></footer>
+
+  <noscript>
+    <div class="demo-fallback">
+      <h1>чувствуй</h1>
+      <p>Демонстрационный сайт студии йоги в Волжском.</p>
+      <p>Волжский, ул. Оломоуцкая, 44а.</p>
+      <p><a href="https://t.me/polinafeels">Запись в Telegram · @polinafeels</a></p>
+      <p>Для интерактивного расписания и галереи включите JavaScript.</p>
+    </div>
+  </noscript>
+
+  <!-- Скрипты: библиотека анимаций (лежит локально), контент по умолчанию, ядро, секции, эффекты -->
+  <script src="assets/vendor/gsap.min.js"></script>
+  <script src="assets/vendor/ScrollTrigger.min.js"></script>
+  <script src="assets/js/content.default.js"></script>
+  <script src="assets/js/core.js"></script>
+  <script src="assets/js/sections/header.js"></script>
+  <script src="assets/js/sections/hero.js"></script>
+  <script src="assets/js/sections/about.js"></script>
+  <script src="assets/js/sections/directions.js"></script>
+  <script src="assets/js/sections/schedule.js"></script>
+  <script src="assets/js/sections/prices.js"></script>
+  <script src="assets/js/sections/breath.js"></script>
+  <script src="assets/js/sections/gallery.js"></script>
+  <script src="assets/js/sections/faq.js"></script>
+  <script src="assets/js/sections/contacts.js"></script>
+  <script src="assets/js/sections/footer.js"></script>
+  <script src="assets/js/sections/booking.js"></script>
+  <script src="assets/js/effects.js"></script>
+  <script src="assets/js/newyear.js"></script>
+  <script>FS.boot();</script>
+</body>
+</html>

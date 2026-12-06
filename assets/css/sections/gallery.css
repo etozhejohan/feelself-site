@@ -1,0 +1,128 @@
+/* =========================================================================
+   Секция «Фотогалерея»: лента, которую можно тянуть, и просмотр фото.
+   Префиксы: .s-gallery (секция) и .s-gallery-lb (просмотр, живёт в FS.modal).
+   ========================================================================= */
+
+.s-gallery { overflow: hidden; }
+
+/* ---------- Лента ---------- */
+.s-gallery__ribbons { display: grid; gap: var(--_gap); --_gap: clamp(12px, 1.6vw, 24px); --_r: var(--r-m);
+  --_h: min(clamp(300px, 32vw + 190px, 520px), 72vh); }
+.s-gallery__ribbons--two { --_h: min(clamp(210px, 20vw + 150px, 370px), 42vh); }
+
+.s-gallery__vp { position: relative; overflow: hidden; padding-block: 10px; margin-block: -10px;
+  touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; cursor: grab; }
+.s-gallery__vp.is-dragging { cursor: grabbing; }
+.s-gallery__vp.is-static { cursor: auto; }
+
+.s-gallery__track { position: relative; display: flex; align-items: flex-start; gap: var(--_gap); width: max-content; height: var(--_h);
+  padding-inline: max(var(--gutter), calc((100% - var(--maxw)) / 2)); will-change: transform; }
+
+/* ячейки фиксированных пропорций: загрузка фото ничего не сдвигает */
+.s-gallery__cell { flex: none; height: calc(var(--_h) * var(--_kh)); width: calc(var(--_h) * var(--_kh) * var(--_ar)); }
+.s-gallery__cell--tall { --_kh: 1; --_ar: .75; }
+.s-gallery__cell--wide { --_kh: .68; --_ar: 1.5; }
+.s-gallery__cell--square { --_kh: .82; --_ar: 1; }
+.s-gallery__cell--solo { --_kh: 1; --_ar: 1.5; max-width: calc(100vw - var(--gutter) * 2); }
+.s-gallery__cell--bottom { align-self: flex-end; }
+.s-gallery__cell.is-lifted { opacity: 0; }
+/* видимые карточки держим на своих слоях: наклон и параллакс без перерисовки */
+.s-gallery__cell.is-on .s-gallery__card, .s-gallery__cell.is-on .s-gallery__media { will-change: transform; }
+
+.s-gallery__card { position: relative; display: block; width: 100%; height: 100%; overflow: hidden; border-radius: var(--_r);
+  background: var(--surface-2); cursor: inherit; -webkit-tap-highlight-color: transparent; }
+.s-gallery__vp:not(.is-dragging) .s-gallery__card { cursor: pointer; }
+.s-gallery__card:focus-visible { border-radius: var(--_r); outline-offset: 3px; }
+
+/* картинка шире карточки: запас для параллакса */
+.s-gallery__media { position: absolute; top: 0; bottom: 0; left: -8%; right: -8%; display: block; pointer-events: none; }
+.s-gallery__ribbons.is-calm .s-gallery__media { left: 0; right: 0; }
+.s-gallery__media > * { transition: transform .9s var(--ease-out), opacity .6s var(--ease-out); }
+.s-gallery__img { width: 100%; height: 100%; max-width: none; object-fit: cover; opacity: 0; -webkit-user-drag: none; }
+.s-gallery__img.is-loaded { opacity: 1; }
+
+.s-gallery__cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 44px 18px 16px; text-align: left; isolation: isolate;
+  color: var(--c-silk); font-size: var(--fs-small); font-weight: 500; line-height: 1.3; pointer-events: none; }
+.s-gallery__cap::before { content: ""; position: absolute; inset: 0; z-index: -1; opacity: .62;
+  background: linear-gradient(to top, var(--c-dusk), transparent); }
+
+@media (hover: hover) and (pointer: fine) {
+  .s-gallery__cap { opacity: 0; transform: translateY(8px); transition: opacity .45s var(--ease-out), transform .6s var(--ease-out); }
+  .s-gallery__card:hover .s-gallery__cap, .s-gallery__card:focus-visible .s-gallery__cap { opacity: 1; transform: none; }
+  .s-gallery__vp:not(.is-dragging) .s-gallery__card:hover .s-gallery__media > * { transform: scale(1.045); }
+}
+
+/* ---------- Полоса прогресса и стрелки ---------- */
+.s-gallery__foot { display: flex; align-items: center; gap: clamp(16px, 3vw, 40px); margin-top: clamp(22px, 3vw, 40px); }
+.s-gallery__progress { position: relative; flex: 1; height: 2px; overflow: hidden; border-radius: var(--r-pill); background: var(--line); }
+.s-gallery__bar { position: absolute; inset: 0; border-radius: inherit; background: var(--fg); transform-origin: 0 50%; transform: scaleX(.3); }
+.s-gallery__nav { display: flex; gap: 10px; flex: none; }
+.s-gallery__arrow { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; color: var(--fg);
+  box-shadow: inset 0 0 0 1.5px var(--line); transition: background-color .3s, color .3s, opacity .3s, transform .4s var(--ease-out); }
+.s-gallery__arrow svg { width: 20px; height: 20px; }
+.s-gallery__arrow:hover { background: var(--fg); color: var(--bg); }
+.s-gallery__arrow:active { transform: scale(.94); }
+.s-gallery__arrow:focus-visible { border-radius: 50%; }
+.s-gallery__arrow[disabled] { opacity: .32; pointer-events: none; }
+
+@media (min-width: 768px) {
+  .s-gallery__ribbons { --_r: var(--r-l); }
+  .s-gallery__cap { padding: 56px 24px 20px; }
+}
+
+/* ---------- Просмотр фото (слой FS.modal на весь экран) ---------- */
+.s-gallery-lb.modal { padding: 0; }
+/* фон почти непрозрачный, размытие под ним не видно, а без него увеличение идёт плавнее */
+.s-gallery-lb.modal .modal__backdrop { background: var(--c-dusk); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.s-gallery-lb.modal.is-open .modal__backdrop { opacity: .98; }
+.s-gallery-lb.modal .modal__dialog { position: absolute; inset: 0; width: auto; max-height: none; padding: 0; overflow: hidden; outline: none;
+  background: transparent; box-shadow: none; border-radius: 0; opacity: 1; transform: none; transition: none; }
+.s-gallery-lb.modal .modal__close { top: max(14px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right));
+  opacity: 0; transition: opacity .35s var(--ease-out), transform .4s var(--ease-out), background-color .3s; }
+.s-gallery-lb.modal.is-open .modal__close { opacity: 1; }
+
+.s-gallery-lb__stage { position: absolute; inset: 0; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+.s-gallery-lb__area { position: absolute; top: 70px; left: 12px; right: 12px; bottom: calc(112px + env(safe-area-inset-bottom)); }
+.s-gallery-lb__slide { position: absolute; inset: 0; display: grid; place-items: center;
+  transition: transform .45s var(--ease-out), opacity .35s var(--ease-out); }
+.s-gallery-lb__frame { position: relative; overflow: hidden; border-radius: var(--r-m); background: var(--surface); }
+.s-gallery-lb__inner { position: absolute; inset: 0; }
+.s-gallery-lb__img { width: 100%; height: 100%; max-width: none; object-fit: cover; -webkit-user-drag: none; }
+.s-gallery-lb__ph { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+
+.s-gallery-lb__bar { position: absolute; left: 72px; right: 72px; bottom: calc(14px + env(safe-area-inset-bottom)); min-height: 52px;
+  display: grid; align-content: center; justify-items: center; gap: 4px; text-align: center; color: var(--fg); }
+.s-gallery-lb__cap { margin: 0; display: grid; gap: 2px; font-size: var(--fs-small); line-height: 1.35; }
+.s-gallery-lb__title { font-weight: 500; font-size: 1rem; }
+.s-gallery-lb__note { color: var(--muted); }
+.s-gallery-lb__count { margin: 0; font-family: var(--f-display); font-weight: 300; font-size: var(--fs-tiny); letter-spacing: .06em;
+  font-variant-numeric: tabular-nums; color: var(--muted); }
+
+.s-gallery-lb__arrow { position: absolute; bottom: calc(16px + env(safe-area-inset-bottom)); width: 48px; height: 48px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--surface-2); color: var(--fg); }
+.s-gallery-lb__arrow--prev { left: 14px; }
+.s-gallery-lb__arrow--next { right: 14px; }
+.s-gallery-lb__arrow svg { width: 20px; height: 20px; }
+.s-gallery-lb__arrow:focus-visible { border-radius: 50%; }
+.s-gallery-lb__arrow:active { background: var(--fg); color: var(--bg); }
+
+.s-gallery-lb__arrow, .s-gallery-lb__bar { opacity: 0; transition: opacity .35s var(--ease-out), background-color .3s, color .3s; }
+.s-gallery-lb.is-open .s-gallery-lb__arrow, .s-gallery-lb.is-open .s-gallery-lb__bar { opacity: 1; transition-delay: .12s; }
+
+@media (hover: hover) and (pointer: fine) {
+  .s-gallery-lb__arrow:hover { background: var(--fg); color: var(--bg); }
+}
+@media (min-width: 900px) {
+  .s-gallery-lb__area { top: 64px; left: 116px; right: 116px; bottom: 100px; }
+  .s-gallery-lb__frame { border-radius: var(--r-l); }
+  .s-gallery-lb__arrow { top: 50%; bottom: auto; width: 56px; height: 56px; margin-top: -28px; }
+  .s-gallery-lb__arrow--prev { left: 28px; }
+  .s-gallery-lb__arrow--next { right: 28px; }
+  .s-gallery-lb__bar { left: 116px; right: 116px; bottom: 20px; }
+}
+/* телефон боком: фото важнее подписи */
+@media (max-height: 480px) {
+  .s-gallery-lb__area { top: 12px; bottom: 70px; left: 70px; right: 70px; }
+  .s-gallery-lb__arrow { top: 50%; bottom: auto; margin-top: -24px; }
+  .s-gallery-lb__bar { bottom: 8px; }
+}
